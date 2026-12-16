@@ -96,7 +96,8 @@ def tags(html, name):
 
 
 class _TextCollector(HTMLParser):
-    _SKIP = {"script", "style"}
+    # <annotation> holds MathML's TeX source for screen readers/copying; browsers don't display it.
+    _SKIP = {"script", "style", "annotation"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)

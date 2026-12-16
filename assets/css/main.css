@@ -104,6 +104,10 @@ h3 { font-size: 17px; font-weight: 600; margin: 20px 0 4px; }
 .meta, .site-footer { font-family: var(--sans); font-size: 13px; color: var(--muted); }
 .site-footer { margin-top: 48px; padding-top: 10px; border-top: 1px solid var(--rule); }
 
+/* Math (MathML, typeset at build time) */
+math { font-family: var(--math); font-size: 1.05em; }
+math[display="block"] { display: block; margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
+
 /* TODO placeholders: deliberately visible */
 .todo {
   display: inline-block;

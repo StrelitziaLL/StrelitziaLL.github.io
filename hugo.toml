@@ -20,6 +20,15 @@ disableKinds = ["taxonomy", "term", "rss"]
 [markup.goldmark.renderer]
   unsafe = false
 
+# Math: write $...$ (inline) or $$...$$ (display) in Markdown. It is typeset
+# when the site is built (layouts/_markup/render-passthrough.html).
+# For a literal dollar sign, write \$.
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    block = [["$$", "$$"]]
+    inline = [["$", "$"]]
+
 [[menus.main]]
   name = "About"
   url = "/"

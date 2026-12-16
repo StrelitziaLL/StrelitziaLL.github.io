@@ -207,5 +207,42 @@ class HideTodosDataTests(unittest.TestCase):
             self.assertNotIn("TODO", text(page(self.pub, r)), r)
 
 
+# ---------------------------------------------------------------- Task 4: research + math
+class MathTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site(drafts=True)
+
+    def test_math_rendered(self):
+        h = page(self.pub, "/math-test/")
+        self.assertGreaterEqual(h.count("<math"), 2)
+        self.assertTrue(any(m.get("display") == "block" for m in tags(h, "math")))
+        body = text(h)
+        self.assertNotIn("x^2", body)
+        self.assertNotIn("\\frac", body)
+
+    def test_escaped_dollar_literal(self):
+        self.assertIn("costs $5 and $10", text(page(self.pub, "/math-test/")))
+
+    def test_research_content(self):
+        h = page(self.pub, "/research/")
+        t = text(h)
+        for s in ("Dynamical systems and chaos", "Mathematical theory of large models", "Hirsch",
+                  "PhD in mathematics, applied math direction"):
+            self.assertIn(s, t)
+        self.assertNotRegex(t.lower(), r"mentor|supervis|advis(or|ed by)")
+        self.assertEqual(len(tags(h, "h1")), 1)
+        self.assertIn("<em>Nonlinear Dynamics and Chaos</em>", h)
+
+
+class ProductionBuildTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site()
+
+    def test_math_test_not_in_production(self):
+        self.assertFalse((self.pub / "math-test").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

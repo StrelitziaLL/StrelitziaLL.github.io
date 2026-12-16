@@ -1,0 +1,52 @@
+baseURL = "https://strelitziall.github.io/"
+locale = "en-US"
+title = "Linze Lyu"
+disableKinds = ["taxonomy", "term", "rss"]
+
+[params]
+  tagline = "Applied math undergraduate at NYU, interested in dynamical systems and the mathematical theory of large language models."
+  github = "https://github.com/StrelitziaLL"
+
+  # Red dashed "TODO" placeholders. Set to false to hide them all;
+  # that also lets search engines index the site.
+  showTodos = true
+
+  # Public email, stored in two parts so the full address never appears
+  # in this public repo. Leave empty to show a TODO placeholder.
+  [params.email]
+    user = ""
+    domain = ""
+
+[markup.goldmark.renderer]
+  unsafe = false
+
+[[menus.main]]
+  name = "About"
+  url = "/"
+  weight = 10
+[[menus.main]]
+  name = "Research"
+  url = "/research/"
+  weight = 20
+[[menus.main]]
+  name = "Projects"
+  url = "/projects/"
+  weight = 30
+[[menus.main]]
+  name = "Coursework"
+  url = "/coursework/"
+  weight = 40
+[[menus.main]]
+  name = "Teaching"
+  url = "/teaching/"
+  weight = 50
+[[menus.main]]
+  name = "Photography"
+  url = "/photography/"
+  weight = 60
+[[menus.main]]
+  name = "CV"
+  url = "/cv.pdf"
+  weight = 70
+  [menus.main.params]
+    file = "static/cv.pdf"

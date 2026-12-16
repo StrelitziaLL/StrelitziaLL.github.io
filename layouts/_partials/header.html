@@ -1,0 +1,15 @@
+<header class="site-header">
+  <a class="site-name" href="{{ "/" | relURL }}">{{ site.Title }}</a>
+  <nav aria-label="Main">
+    {{- range site.Menus.main }}
+      {{- $file := .Params.file }}
+      {{- if and $file (not (fileExists $file)) }}
+        {{- /* The linked file (e.g. the CV PDF) is not there yet. */ -}}
+      {{- else }}
+        {{- $url := .URL | relURL }}
+        <a href="{{ $url }}"{{ if eq $url $.RelPermalink }} aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{- end }}
+    {{- end }}
+  </nav>
+  <button class="theme-toggle" type="button" hidden aria-label="Toggle dark mode"><span aria-hidden="true">◐</span></button>
+</header>

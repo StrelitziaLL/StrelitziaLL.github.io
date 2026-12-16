@@ -324,6 +324,47 @@ class EmptyGalleryTests(unittest.TestCase):
 
 # ---------------------------------------------------------------- Task 6: whole site
 ROUTES = ["/", "/research/", "/projects/", "/coursework/", "/teaching/", "/photography/"]
+# Phone-number shapes, without tripping on years, date ranges or course codes.
+PHONE_RE = (r"(?<!\d)(?:\+\d{1,3}[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}(?!\d)"  # 212-555-0123
+            r"|(?<!\d)1\d{2}[\s-]?\d{4}[\s-]?\d{4}(?!\d)"                                     # 138 1234 5678
+            r"|(?<!\d)\d{10,}(?!\d)")                                                         # 10+ digits
+
+
+class PhonePatternTests(unittest.TestCase):
+    def test_phone_pattern(self):
+        for s in ("(212) 555-0123", "+1 212 555 0123", "212-555-0123", "138 1234 5678", "13812345678"):
+            self.assertRegex(s, PHONE_RE, s)
+        for s in ("2025 - 2026", "Oct 2025 – Jul 2026", "Spring 2027", "© 2026",
+                  "MA-UY 1124, MA-UY 2114 and MA-UY 2314", "2025-2026 (1 year)"):
+            self.assertNotRegex(s, PHONE_RE, s)
+
+
+class FixPassTests(unittest.TestCase):
+    """Findings from the final review."""
+
+    def test_hidden_todos_leave_no_empty_figcaption(self):
+        pub = build_site(configs=["hide-todos.toml"],
+                         extra_files={"content/photography/01-fixture.jpg": FIXTURE_PHOTO})
+        h = page(pub, "/photography/")
+        self.assertEqual(len(gallery_imgs(h)), 1)
+        self.assertNotRegex(h, r"<figcaption[^>]*>\s*</figcaption>")
+
+    def test_summary_renders_math_and_escaped_dollar(self):
+        pub = build_site(extra_files={"data/projects.yaml":
+            '- title: "Math summary"\n  featured: true\n  summary: |-\n    Costs \\$5 and $x^2$.\n'})
+        h = page(pub, "/")
+        self.assertIn("<math", h)
+        self.assertIn("Costs $5 and", text(h))
+        self.assertNotIn("\\$", text(h))
+        self.assertNotIn("<p class=entry-summary><p>", h)
+
+    def test_readme_project_example_builds(self):
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        example = re.search(r"### Add a project.*?```yaml\n(.*?)```", readme, re.S).group(1)
+        pub = build_site(extra_files={"data/projects.yaml": example})
+        t = text(page(pub, "/projects/"))
+        self.assertIn("$5", t)
+        self.assertIn("<math", page(pub, "/projects/"))
 
 
 class AllPagesTests(unittest.TestCase):
@@ -342,7 +383,7 @@ class AllPagesTests(unittest.TestCase):
             t = text(page(self.pub, r))
             self.assertNotRegex(t, r"\$[^$\s][^$]*\$|\\frac|\^\{", r)
             self.assertNotIn("@", t, r)
-            self.assertNotRegex(t, r"\+?\d[\d\s().-]{8,}\d", r)  # phone-like numbers
+            self.assertNotRegex(t, PHONE_RE, r)
 
     def test_workflow_pins_version(self):
         wf = (REPO / ".github/workflows/hugo.yml").read_text(encoding="utf-8")

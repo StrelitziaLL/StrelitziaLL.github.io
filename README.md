@@ -14,6 +14,9 @@ This repository is **public**, so everything committed can be read by anyone, no
   files you commit stay readable in the repo.
 - **Portraits:** only of people who agreed to be online.
 - **Drafts and notes** (the website brief, design notes) stay outside this folder.
+- **Commit email:** every commit records an author email, and on a public repo anyone can read it. Commit with
+  your GitHub "noreply" address (GitHub → Settings → Emails → "Keep my email addresses private" shows it), set
+  for this repo with `git config user.email "<that address>"`.
 
 ## Install (once per computer)
 
@@ -22,7 +25,11 @@ Hugo **0.172.3** (standard edition), plus Python 3 for the tests.
 | | Hugo | Python |
 |---|---|---|
 | Windows | `winget install --id Hugo.Hugo -e --version 0.172.3` | already installed (`py -3`) |
-| Mac | `brew install hugo` (check `hugo version` says 0.172.x or later) | `python3` (comes with Xcode tools) |
+| Mac | download the macOS file for **v0.172.3** from https://github.com/gohugoio/hugo/releases/tag/v0.172.3 | `python3` (comes with Xcode tools) |
+
+Use exactly 0.172.3 on both computers. The tests treat any Hugo warning as a failure, so a newer Hugo
+(for example from `brew install hugo`) can make every test fail with a "deprecated" warning even though the site
+itself is fine. The publishing workflow also uses 0.172.3; to upgrade, change the version in all three places.
 
 ## Run it locally
 
@@ -84,24 +91,29 @@ In `hugo.toml`:
 Add an entry to `data/projects.yaml` (the comment at the top lists every field):
 
 ```yaml
-- title: "My Lean Formalization"
+- title: "Project title"
   status: "in progress"
   summary: "One line for the home page."
-  description: "A paragraph for the Projects page. *Markdown* and math like $x^2$ work."
-  tags: ["Lean", "proof assistant"]
+  description: |-
+    A paragraph for the Projects page. *Markdown* and math like $x^2$ work,
+    and a literal dollar sign is written \$5.
+  tags: ["tag one", "tag two"]
   links:
     - label: "GitHub"
-      url: "https://github.com/StrelitziaLL/..."
+      url: "https://github.com/StrelitziaLL/repository-name"
   featured: false   # true = also listed under "Selected projects" on the home page
 ```
+
+Write `description` (and any `summary` with a `\$`) as a `|-` block like above: inside "double quotes",
+YAML rejects `\$` and the build stops with "found unknown escape character".
 
 ### Add a course
 
 In `data/coursework.yaml`, under the right group:
 
 ```yaml
-    - code: "MA-UY 4204"
-      title: "Course Title"
+    - code: "XX-UY 0000"
+      title: "Course title"
       note: "optional note"
 ```
 
@@ -110,9 +122,9 @@ In `data/coursework.yaml`, under the right group:
 In `data/teaching.yaml`:
 
 ```yaml
-- role: "Teaching Assistant"
-  org: "NYU Department of Mathematics"
-  dates: "Fall 2027"
+- role: "Role"
+  org: "Organization"
+  dates: "Season Year"
   details: "One line about it."
 ```
 
@@ -134,7 +146,9 @@ A photo without `alt` text shows a red TODO under it.
 
 ## Math
 
-Write LaTeX in any Markdown or project description: `$...$` inline, `$$...$$` on its own line.
+Write LaTeX in Markdown pages and in project summaries and descriptions: `$...$` inline, `$$...$$` on its own line.
+(Course notes, teaching details and photo captions are plain text.) A long formula can't wrap on a phone, so put
+long ones on their own line with `$$...$$`, which scrolls sideways instead of widening the page.
 It is typeset when the site is built, so visitors download no math code, and a typo in a formula stops the
 build with an error naming the page. For a literal dollar sign, write `\$`.
 

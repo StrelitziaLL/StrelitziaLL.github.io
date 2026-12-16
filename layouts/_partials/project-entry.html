@@ -22,7 +22,7 @@
   {{- end -}}
 {{- else -}}
   {{- with $p.summary }}
-<p class="entry-summary">{{ . }}</p>
+<p class="entry-summary">{{ $.page.RenderString . }}</p>
   {{- end -}}
 {{- end -}}
 

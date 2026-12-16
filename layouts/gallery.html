@@ -29,7 +29,7 @@
                width="{{ $default.Width }}" height="{{ $default.Height }}"
                alt="{{ $alt }}" loading="lazy" decoding="async">
         </a>
-        {{- if or $caption (not $alt) }}
+        {{- if or $caption (and (not $alt) site.Params.showTodos) }}
         <figcaption class="meta">
           {{- with $caption }}{{ . }}{{ end }}
           {{- if not $alt }}{{ with partial "todo.html" "alt text" }} {{ . }}{{ end }}{{ end -}}

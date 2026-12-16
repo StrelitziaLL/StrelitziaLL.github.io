@@ -1,0 +1,48 @@
+{{ define "main" }}
+<article>
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  {{- $photos := sort (.Resources.ByType "image") "Name" }}
+  {{- with $photos }}
+  <ul class="gallery">
+    {{- range . }}
+      {{- /* Upright first (EXIF orientation), then re-encode: processed copies carry no metadata. */}}
+      {{- $img := .Filter images.AutoOrient }}
+      {{- $large := $img.Fit "2000x2000 webp q80" }}
+      {{- $sizes := slice }}
+      {{- range slice 480 960 1600 }}
+        {{- if le . $img.Width }}{{ $sizes = $sizes | append ($img.Resize (printf "%dx webp q75" .)) }}{{ end }}
+      {{- end }}
+      {{- if not $sizes }}{{ $sizes = slice $large }}{{ end }}
+      {{- /* Plain src: the 960px copy when there is one, else the largest available. */}}
+      {{- $default := index $sizes (int (math.Min 1 (sub (len $sizes) 1))) }}
+      {{- $srcset := slice }}
+      {{- range $sizes }}{{ $srcset = $srcset | append (printf "%s %dw" .RelPermalink .Width) }}{{ end }}
+      {{- $caption := "" }}
+      {{- if and .Title (ne .Title .Name) }}{{ $caption = .Title }}{{ end }}
+      {{- $alt := .Params.alt | default "" }}
+    <li>
+      <figure class="photo">
+        <a class="photo-link" href="{{ $large.RelPermalink }}"{{ with $caption }} data-caption="{{ . }}"{{ end }}>
+          <img src="{{ $default.RelPermalink }}" srcset="{{ delimit $srcset ", " }}"
+               sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 220px"
+               width="{{ $default.Width }}" height="{{ $default.Height }}"
+               alt="{{ $alt }}" loading="lazy" decoding="async">
+        </a>
+        {{- if or $caption (not $alt) }}
+        <figcaption class="meta">
+          {{- with $caption }}{{ . }}{{ end }}
+          {{- if not $alt }}{{ with partial "todo.html" "alt text" }} {{ . }}{{ end }}{{ end -}}
+        </figcaption>
+        {{- end }}
+      </figure>
+    </li>
+    {{- end }}
+  </ul>
+  {{- else }}
+    {{- with partial "todo.html" "photos" }}
+  <p>{{ . }}</p>
+    {{- end }}
+  {{- end }}
+</article>
+{{ end }}

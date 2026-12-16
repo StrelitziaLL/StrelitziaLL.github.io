@@ -244,5 +244,83 @@ class ProductionBuildTests(unittest.TestCase):
         self.assertFalse((self.pub / "math-test").exists())
 
 
+# ---------------------------------------------------------------- Task 5: photography
+FIXTURE_PHOTO = (FIXTURES / "photo-exif.jpg").read_bytes()
+SECRET = b"SECRET-EXIF-MARKER-1234"
+
+
+def gallery_imgs(html):
+    return [t for t in tags(html, "img") if "srcset" in t]
+
+
+class GalleryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        assert SECRET in FIXTURE_PHOTO
+        cls.pub = build_site(extra_files={
+            "content/photography/01-fixture.jpg": FIXTURE_PHOTO,
+            "assets/images/profile.jpg": FIXTURE_PHOTO,
+        })
+
+    def test_no_originals_or_metadata_published(self):
+        self.assertEqual([p for p in self.pub.rglob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png")], [])
+        for p in self.pub.rglob("*"):
+            if p.is_file():
+                self.assertNotIn(SECRET, p.read_bytes(), p)
+
+    def test_orientation_applied(self):
+        img = gallery_imgs(page(self.pub, "/photography/"))[0]
+        self.assertGreater(int(img["height"]), int(img["width"]))  # Orientation 6 -> portrait
+
+    def test_lazy_and_sized(self):
+        img = gallery_imgs(page(self.pub, "/photography/"))[0]
+        self.assertEqual(img["loading"], "lazy")
+        self.assertIn("width", img)
+        self.assertIn(".webp", img["srcset"])
+        self.assertGreaterEqual(img["srcset"].count(".webp"), 2)
+
+    def test_thumbnail_links(self):
+        h = page(self.pub, "/photography/")
+        self.assertTrue(any(a.get("href", "").endswith(".webp") for a in tags(h, "a")))
+        self.assertIn("TODO: alt text", text(h))
+
+    def test_profile_photo_processed(self):
+        imgs = [t for t in tags(page(self.pub, "/"), "img") if "profile" in t.get("class", "")]
+        self.assertEqual(len(imgs), 1)
+        self.assertTrue(imgs[0]["src"].endswith(".webp"))
+        self.assertNotEqual(imgs[0].get("loading"), "lazy")
+        self.assertNotIn("TODO: photo", text(page(self.pub, "/")))
+
+
+class GalleryCaptionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site(extra_files={
+            "content/photography/01-fixture.jpg": FIXTURE_PHOTO,
+            "content/photography/index.md": (
+                '---\ntitle: "Photography"\nlayout: "gallery"\nbuild:\n  publishResources: false\n'
+                'resources:\n  - src: "01-fixture.jpg"\n    title: "Test caption"\n'
+                '    params:\n      alt: "Test alt text"\n---\n'),
+        })
+
+    def test_alt_and_caption_from_front_matter(self):
+        h = page(self.pub, "/photography/")
+        self.assertEqual(gallery_imgs(h)[0]["alt"], "Test alt text")
+        self.assertIn("Test caption", text(h))
+        self.assertNotIn("TODO: alt text", text(h))
+
+
+class EmptyGalleryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site()
+
+    def test_placeholder_when_empty(self):
+        h = page(self.pub, "/photography/")
+        self.assertIn("TODO: photos", text(h))
+        self.assertIn("Sony A7 II", text(h))
+        self.assertEqual(len(tags(h, "h1")), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

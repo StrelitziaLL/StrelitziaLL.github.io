@@ -131,5 +131,81 @@ class HideTodosHomeTests(unittest.TestCase):
         self.assertNotIn("TODO", text(h))
 
 
+# ---------------------------------------------------------------- Task 3: data pages
+class DataPagesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site()
+
+    def test_projects_all_present_in_order(self):
+        t = text(page(self.pub, "/projects/"))
+        idx = [t.index(s) for s in ("Counter-Mapping Environmental Justice", "Red Hill Water Contamination",
+                                    "Arknights AI Advisor", "Userscripts")]
+        self.assertEqual(idx, sorted(idx))
+        self.assertIn("marking the tile to deploy on", t)
+        self.assertIn("TODO: status", t)
+        self.assertIn("TODO: link", t)
+        self.assertIn("TODO: Lean or Python projects", t)
+
+    def test_userscripts_link(self):
+        self.assertTrue(any(a.get("href") == "https://github.com/StrelitziaLL/userscripts"
+                            for a in tags(page(self.pub, "/projects/"), "a")))
+
+    def test_featured_on_home(self):
+        t = text(page(self.pub, "/"))
+        for s in ("Arknights AI Advisor", "Userscripts", "Counter-Mapping"):
+            self.assertIn(s, t)
+        self.assertNotIn("Red Hill", t)
+        self.assertTrue(any(a.get("href") == "/projects/" for a in tags(page(self.pub, "/"), "a")))
+
+    def test_coursework_and_no_grades(self):
+        t = text(page(self.pub, "/coursework/"))
+        for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1134", "TODO: course code"):
+            self.assertIn(s, t)
+        self.assertNotRegex(t, r"\b(GPA|grade:|[ABCDF][+-]?\s*\()")
+
+    def test_teaching(self):
+        t = text(page(self.pub, "/teaching/"))
+        for s in ("Peer Tutor", "Knack", "Spring 2027", "TOEFL", "TODO: other roles from resume"):
+            self.assertIn(s, t)
+
+    def test_one_h1_each(self):
+        for r in ("/projects/", "/coursework/", "/teaching/"):
+            self.assertEqual(len(tags(page(self.pub, r), "h1")), 1, r)
+
+
+class MinimalEntryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site(extra_files={
+            "data/projects.yaml": '- title: "Only a title"\n  status: "maintained"\n  featured: true\n',
+            "data/teaching.yaml": '- role: "Only a role"\n',
+            "data/coursework.yaml": '- group: "Only a group"\n  courses:\n    - title: "Only a course"\n',
+        })
+
+    def test_minimal_entries_render_clean(self):
+        for r in ("/", "/projects/", "/teaching/", "/coursework/"):
+            h = page(self.pub, r)
+            for bad in ("<ul></ul>", "·  ·", " · </", "<p></p>", "<span class=meta></span>"):
+                self.assertNotIn(bad, h, f"{bad!r} on {r}")
+            self.assertNotRegex(text(h), r"(^|\s)·(\s*·|\s*$)|\(\s*\)|,\s*,", r)
+
+
+class HideTodosDataTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site(configs=["hide-todos.toml"])
+
+    def test_todo_only_groups_hidden(self):
+        t = text(page(self.pub, "/coursework/"))
+        self.assertNotIn("Earlier mathematics", t)
+        self.assertNotIn("Planned", t)
+        self.assertNotIn("TODO", t)
+
+    def test_no_todo_text_on_data_pages(self):
+        for r in ("/projects/", "/teaching/"):
+            self.assertNotIn("TODO", text(page(self.pub, r)), r)
+
+
 if __name__ == "__main__":
     unittest.main()

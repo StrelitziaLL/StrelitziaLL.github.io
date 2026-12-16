@@ -12,4 +12,15 @@
   {{ .Content }}
   {{ partial "links.html" . }}
 </section>
+{{- with where hugo.Data.projects "featured" true }}
+<section class="selected">
+  <h2>Selected projects</h2>
+  <ul class="entries">
+    {{- range . }}
+    <li>{{ partial "project-entry.html" (dict "p" . "full" false "page" $) }}</li>
+    {{- end }}
+  </ul>
+  <p class="more"><a href="{{ "projects/" | relURL }}">All projects →</a></p>
+</section>
+{{- end }}
 {{ end }}

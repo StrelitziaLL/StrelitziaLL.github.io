@@ -1,0 +1,36 @@
+# Coursework groups, in page order. No grades, ever.
+#
+# Each group:  group (heading), courses (list), todo (optional TODO note).
+# Each course: code (or "TODO: course code"), title, note (optional).
+# A group with no courses is only shown while TODOs are visible.
+
+- group: "Mathematics (fall 2026)"
+  courses:
+    - code: "MA-UY 4614"
+      title: "Applied Analysis"
+    - code: "MA-UY 4414"
+      title: "Partial Differential Equations"
+      note: "Taught by Prof. Lai-Sang Young; text: Strauss"
+    - code: "TODO: course code"
+      title: "Mathematical Modeling"
+      note: "Scaling, dimensional analysis, maps, ODEs"
+
+- group: "Earlier mathematics"
+  todo: "add earlier math courses (calculus, linear algebra, probability, etc.)"
+
+- group: "Computer Science (minor)"
+  courses:
+    - code: "CS-UY 1134"
+      title: "Data Structures and Algorithms"
+    - code: "TODO: course code"
+      title: "Object-Oriented Programming"
+    - code: "TODO: course code"
+      title: "Machine Learning"
+
+- group: "Other"
+  courses:
+    - code: "TODO: course title/code"
+      title: "A course on environmental justice and ethics"
+
+- group: "Planned"
+  todo: "optionally list planned courses (e.g. Chaos and Dynamical Systems, Optimization, Probability)"

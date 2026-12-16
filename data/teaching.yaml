@@ -1,0 +1,16 @@
+# Teaching and work roles, in page order.
+#
+# Fields (only role is required): role, org, dates, details, todos (list of TODO notes).
+
+- role: "Peer Tutor"
+  org: "Knack (NYU)"
+  details: "Tutoring MA-UY 1124, MA-UY 2114 and MA-UY 2314."
+  todos: ["confirm course titles, start date and status"]
+
+- role: "Grader"
+  org: "NYU Department of Mathematics"
+  dates: "Spring 2027"
+
+- role: "TOEFL English Tutor"
+  details: "Helped students prepare for the TOEFL exam."
+  todos: ["dates, location"]

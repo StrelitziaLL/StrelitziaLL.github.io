@@ -1,0 +1,13 @@
+{{ define "main" }}
+<article>
+  <h1>{{ .Title }}</h1>
+  {{- with hugo.Data.projects }}
+  <ul class="entries">
+    {{- range . }}
+    <li>{{ partial "project-entry.html" (dict "p" . "full" true "page" $) }}</li>
+    {{- end }}
+  </ul>
+  {{- end }}
+  {{ .Content }}
+</article>
+{{ end }}

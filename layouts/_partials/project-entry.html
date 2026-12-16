@@ -1,0 +1,42 @@
+{{- /* One project. Context: dict "p" (project data) "full" (bool: Projects page vs. home summary) "page" (current page). */ -}}
+{{- $p := .p -}}
+{{- $h := cond .full "h2" "h3" -}}
+
+{{- $badges := slice -}}
+{{- with $p.status -}}
+  {{- if hasPrefix . "TODO" -}}
+    {{- with partial "value.html" . }}{{ $badges = $badges | append . }}{{ end -}}
+  {{- else -}}
+    {{- $badges = $badges | append (printf `<span class="status">%s</span>` (. | htmlEscape)) -}}
+  {{- end -}}
+{{- end -}}
+{{- range $p.todos -}}
+  {{- with partial "todo.html" . }}{{ $badges = $badges | append . }}{{ end -}}
+{{- end -}}
+
+{{ printf "<%s class=\"entry-title\">" $h | safeHTML }}{{ $p.title }}{{ with $badges }} {{ delimit . " " | safeHTML }}{{ end }}{{ printf "</%s>" $h | safeHTML }}
+
+{{- if .full -}}
+  {{- with $p.description }}
+<div class="entry-body">{{ $.page.RenderString (dict "display" "block") . }}</div>
+  {{- end -}}
+{{- else -}}
+  {{- with $p.summary }}
+<p class="entry-summary">{{ . }}</p>
+  {{- end -}}
+{{- end -}}
+
+{{- $meta := slice -}}
+{{- with $p.tags }}{{ $meta = $meta | append (delimit . " · ") }}{{ end -}}
+{{- if .full -}}
+  {{- range $p.links -}}
+    {{- if hasPrefix .url "TODO" -}}
+      {{- with partial "value.html" .url }}{{ $meta = $meta | append . }}{{ end -}}
+    {{- else -}}
+      {{- $meta = $meta | append (printf `<a href="%s">%s →</a>` (.url | htmlEscape) (.label | htmlEscape)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- with $meta }}
+<p class="meta">{{ delimit . " · " | safeHTML }}</p>
+{{- end -}}

@@ -106,7 +106,7 @@ h3 { font-size: 17px; font-weight: 600; margin: 20px 0 4px; }
 
 /* Math (MathML, typeset at build time) */
 math { font-family: var(--math); font-size: 1.05em; }
-math[display="block"] { display: block; margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
+math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 
 /* TODO placeholders: deliberately visible */
 .todo {

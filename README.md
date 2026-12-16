@@ -1,5 +1,156 @@
 # StrelitziaLL.github.io
 
-Personal website of Linze Lyu, built with [Hugo](https://gohugo.io/).
+Personal website of Linze Lyu, built with [Hugo](https://gohugo.io/) and a small custom theme.
+Page text lives in `content/`, lists live in `data/`, and you never need to touch `layouts/` for everyday edits.
 
-Full instructions are coming soon.
+## Privacy rules (read before every commit)
+
+This repository is **public**, so everything committed can be read by anyone, not just what the site shows.
+
+- **Never on the site or in the repo:** home address or building, phone numbers, personal (non-school) email
+  addresses, travel plans, grades or exam scores, or any pending research/mentorship arrangement.
+- **Photos:** export without location data (in Lightroom: Export → Metadata → remove Location Info, or
+  "Copyright Only"). The site only publishes resized copies with all metadata removed, but the original
+  files you commit stay readable in the repo.
+- **Portraits:** only of people who agreed to be online.
+- **Drafts and notes** (the website brief, design notes) stay outside this folder.
+
+## Install (once per computer)
+
+Hugo **0.172.3** (standard edition), plus Python 3 for the tests.
+
+| | Hugo | Python |
+|---|---|---|
+| Windows | `winget install --id Hugo.Hugo -e --version 0.172.3` | already installed (`py -3`) |
+| Mac | `brew install hugo` (check `hugo version` says 0.172.x or later) | `python3` (comes with Xcode tools) |
+
+## Run it locally
+
+```
+hugo server
+```
+
+Then open http://localhost:1313/. Pages reload as you save files. Press Ctrl+C to stop.
+
+To also see draft pages (such as the math test page at `/math-test/`): `hugo server -D`.
+
+## Run the tests
+
+From this folder:
+
+- Windows: `py -3 tests/test_site.py -v`
+- Mac: `python3 tests/test_site.py -v`
+
+They build the site into a temporary folder and check it: every page renders, TODOs show or hide
+correctly, math is typeset, photos lose their metadata, nothing private leaks. Run them before publishing.
+
+## Everyday edits
+
+### Bio, tagline, links
+
+- Bio: `content/_index.md` (the text under the `---` block).
+- Tagline, GitHub link: `hugo.toml` → `[params]`.
+- Degree line: `content/_index.md` → `affiliation`. Delete the `degreeTodo` line once confirmed.
+- Profile photo: save it as `assets/images/profile.jpg`. It is cropped to a 13:16 portrait automatically.
+
+### Email
+
+In `hugo.toml`, fill in the two parts (never the whole address in one string):
+
+```toml
+[params.email]
+  user = "your.name"
+  domain = "nyu.edu"
+```
+
+The page shows `your.name [at] nyu [dot] edu`, which a script turns into a clickable link.
+
+### CV
+
+Save the PDF as `static/cv.pdf`. The CV link appears in the menu and on the home page automatically.
+
+### Other profiles (LinkedIn, Google Scholar, ...)
+
+In `hugo.toml`:
+
+```toml
+[[params.profiles]]
+  label = "LinkedIn"
+  url = "https://www.linkedin.com/in/..."
+```
+
+### Add a project
+
+Add an entry to `data/projects.yaml` (the comment at the top lists every field):
+
+```yaml
+- title: "My Lean Formalization"
+  status: "in progress"
+  summary: "One line for the home page."
+  description: "A paragraph for the Projects page. *Markdown* and math like $x^2$ work."
+  tags: ["Lean", "proof assistant"]
+  links:
+    - label: "GitHub"
+      url: "https://github.com/StrelitziaLL/..."
+  featured: false   # true = also listed under "Selected projects" on the home page
+```
+
+### Add a course
+
+In `data/coursework.yaml`, under the right group:
+
+```yaml
+    - code: "MA-UY 4204"
+      title: "Course Title"
+      note: "optional note"
+```
+
+### Add a teaching role
+
+In `data/teaching.yaml`:
+
+```yaml
+- role: "Teaching Assistant"
+  org: "NYU Department of Mathematics"
+  dates: "Fall 2027"
+  details: "One line about it."
+```
+
+### Add a photo
+
+1. Export the photo **without location data** and name it with a number prefix for its position, e.g.
+   `content/photography/03-washington-square.jpg`.
+2. Describe it in `content/photography/index.md`:
+
+   ```yaml
+   resources:
+     - src: "03-washington-square.jpg"
+       title: "Washington Square Park, 2026"   # optional caption
+       params:
+         alt: "A street musician playing under the arch at dusk"   # required
+   ```
+
+A photo without `alt` text shows a red TODO under it.
+
+## Math
+
+Write LaTeX in any Markdown or project description: `$...$` inline, `$$...$$` on its own line.
+It is typeset when the site is built, so visitors download no math code, and a typo in a formula stops the
+build with an error naming the page. For a literal dollar sign, write `\$`.
+
+## TODO placeholders
+
+Anything still missing shows as a red dashed **TODO** box. To hide them all (for example when you are ready to
+go public with a few gaps), set `showTodos = false` in `hugo.toml`. While TODOs are shown, the site also asks
+search engines not to index it.
+
+## Publishing (when you're ready)
+
+Nothing is online yet. To publish:
+
+1. On GitHub, create a **public** repository named exactly `StrelitziaLL.github.io` (no README, no license).
+2. In that repository: **Settings → Pages → Source: GitHub Actions**.
+3. Here: make sure your work is on the `main` branch, then
+   `git remote add origin https://github.com/StrelitziaLL/StrelitziaLL.github.io.git` and `git push -u origin main`.
+4. The workflow in `.github/workflows/hugo.yml` runs the tests, builds the site and publishes it to
+   https://strelitziall.github.io/ within a few minutes. Every later push to `main` updates the site.

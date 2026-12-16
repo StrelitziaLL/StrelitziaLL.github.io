@@ -322,5 +322,33 @@ class EmptyGalleryTests(unittest.TestCase):
         self.assertEqual(len(tags(h, "h1")), 1)
 
 
+# ---------------------------------------------------------------- Task 6: whole site
+ROUTES = ["/", "/research/", "/projects/", "/coursework/", "/teaching/", "/photography/"]
+
+
+class AllPagesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site()
+
+    def test_each_page_one_h1_and_lang(self):
+        for r in ROUTES:
+            h = page(self.pub, r)
+            self.assertEqual(len(tags(h, "h1")), 1, r)
+            self.assertTrue(tags(h, "html")[0].get("lang", "").startswith("en"), r)
+
+    def test_no_raw_math_or_private_data(self):
+        for r in ROUTES:
+            t = text(page(self.pub, r))
+            self.assertNotRegex(t, r"\$[^$\s][^$]*\$|\\frac|\^\{", r)
+            self.assertNotIn("@", t, r)
+            self.assertNotRegex(t, r"\+?\d[\d\s().-]{8,}\d", r)  # phone-like numbers
+
+    def test_workflow_pins_version(self):
+        wf = (REPO / ".github/workflows/hugo.yml").read_text(encoding="utf-8")
+        self.assertIn("0.172.3", wf)
+        self.assertIn("tests/test_site.py", wf)
+
+
 if __name__ == "__main__":
     unittest.main()

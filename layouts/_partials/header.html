@@ -5,6 +5,7 @@
       {{- $file := .Params.file }}
       {{- if and $file (not (fileExists $file)) }}
         {{- /* The linked file (e.g. the CV PDF) is not there yet. */ -}}
+        {{ partial "todo.html" (printf "%s (PDF)" .Name) }}
       {{- else }}
         {{- $url := .URL | relURL }}
         <a href="{{ $url }}"{{ if eq $url $.RelPermalink }} aria-current="page"{{ end }}>{{ .Name }}</a>

@@ -1,0 +1,32 @@
+{{- /* GitHub · Email · CV · other profiles. Only items that exist (or visible TODO chips) are joined. */ -}}
+{{- $items := slice -}}
+{{- with site.Params.github -}}
+  {{- $items = $items | append (printf `<a href="%s">GitHub</a>` (. | htmlEscape)) -}}
+{{- end -}}
+
+{{- $email := site.Params.email -}}
+{{- if and $email $email.user $email.domain -}}
+  {{- /* Obfuscated: "user [at] domain [dot] tld". site.js turns it into a mailto link. */ -}}
+  {{- $shown := printf "%s [at] %s" $email.user (replace $email.domain "." " [dot] ") -}}
+  {{- $items = $items | append (printf `<span class="email">%s</span>` ($shown | htmlEscape)) -}}
+{{- else -}}
+  {{- with partial "todo.html" "email" }}{{ $items = $items | append . }}{{ end -}}
+{{- end -}}
+
+{{- if fileExists "static/cv.pdf" -}}
+  {{- $items = $items | append (printf `<a href="%s">CV</a>` ("cv.pdf" | relURL)) -}}
+{{- else -}}
+  {{- with partial "todo.html" "CV (PDF)" }}{{ $items = $items | append . }}{{ end -}}
+{{- end -}}
+
+{{- with site.Params.profiles -}}
+  {{- range . -}}
+    {{- $items = $items | append (printf `<a href="%s">%s</a>` (.url | htmlEscape) (.label | htmlEscape)) -}}
+  {{- end -}}
+{{- else -}}
+  {{- with partial "todo.html" "other profiles (LinkedIn, Google Scholar)" }}{{ $items = $items | append . }}{{ end -}}
+{{- end -}}
+
+{{- with $items -}}
+<p class="links">{{ delimit . " · " | safeHTML }}</p>
+{{- end -}}

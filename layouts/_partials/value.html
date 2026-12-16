@@ -1,0 +1,7 @@
+{{- /* Prints a data value, or a TODO chip when the value starts with "TODO" ("TODO: course code" -> chip "course code"). */ -}}
+{{- $s := string . -}}
+{{- if hasPrefix $s "TODO" -}}
+  {{- partial "todo.html" (strings.TrimSpace (strings.TrimPrefix ":" (strings.TrimPrefix "TODO" $s))) -}}
+{{- else -}}
+  {{- . -}}
+{{- end -}}

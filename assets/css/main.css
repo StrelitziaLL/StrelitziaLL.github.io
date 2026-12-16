@@ -104,6 +104,33 @@ h3 { font-size: 17px; font-weight: 600; margin: 20px 0 4px; }
 .meta, .site-footer { font-family: var(--sans); font-size: 13px; color: var(--muted); }
 .site-footer { margin-top: 48px; padding-top: 10px; border-top: 1px solid var(--rule); }
 
+/* TODO placeholders: deliberately visible */
+.todo {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: 0.78em;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--todo);
+  background: var(--todo-bg);
+  border: 1.5px dashed currentColor;
+  border-radius: 4px;
+  padding: 0 5px;
+  vertical-align: 0.1em;
+}
+
+/* Home */
+.intro { display: flow-root; }
+.profile { float: right; width: 130px; height: 160px; margin: 30px 0 12px 22px; object-fit: cover; border-radius: 3px; }
+.profile-todo { display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--rule); }
+.tagline { color: var(--muted); font-style: italic; margin: 0 0 6px; }
+.affiliation { margin: 0 0 16px; }
+.links { font-size: 15.5px; }
+
+@media (max-width: 480px) {
+  .profile { float: none; display: block; margin: 24px 0 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

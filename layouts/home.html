@@ -1,4 +1,15 @@
 {{ define "main" }}
-<h1>{{ site.Title }}</h1>
-{{ .Content }}
+<section class="intro">
+  {{- with resources.Get "images/profile.jpg" }}
+    {{- $img := (.Filter images.AutoOrient).Fill "260x320 webp q80" }}
+    <img class="profile" src="{{ $img.RelPermalink }}" width="{{ div $img.Width 2 }}" height="{{ div $img.Height 2 }}" alt="{{ site.Title }}">
+  {{- else }}
+    {{- with partial "todo.html" "photo" }}<div class="profile profile-todo">{{ . }}</div>{{ end }}
+  {{- end }}
+  <h1>{{ site.Title }}</h1>
+  <p class="tagline">{{ site.Params.tagline }}</p>
+  <p class="affiliation meta">{{ .Params.affiliation }}{{ with partial "value.html" .Params.degreeTodo }} {{ . }}{{ end }}</p>
+  {{ .Content }}
+  {{ partial "links.html" . }}
+</section>
 {{ end }}

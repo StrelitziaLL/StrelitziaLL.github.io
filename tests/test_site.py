@@ -312,7 +312,8 @@ class DataPagesTests(unittest.TestCase):
         t = text(page(self.pub, "/coursework/"))
         for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1134",
                   "Earlier mathematics", "MA-UY 1044", "MA-UY 3014", "MA-UY 4444", "PH-UY 1013",
-                  "STS-UY 2144", "Planned (spring 2027)", "MA-UY 4424"):
+                  "STS-UY 2144", "Planned (spring 2027)", "MA-UY 4424",
+                  "Advanced Seminar: Technology and Environmental Justice"):
             self.assertIn(s, t)
         self.assertNotRegex(t, r"\b(GPA|grade:|[ABCDF][+-]?\s*\()")
         self.assertNotRegex(t, r"\s(TR|[AB][+-]?)\s")

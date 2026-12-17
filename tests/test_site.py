@@ -92,9 +92,25 @@ class HomeTests(unittest.TestCase):
 
     def test_todo_chips_present(self):
         t = text(page(self.pub, "/"))
-        for label in ("TODO: photo", "TODO: email", "TODO: CV (PDF)",
-                      "TODO: confirm degree name", "TODO: other profiles"):
+        for label in ("TODO: photo", "TODO: CV (PDF)", "TODO: other profiles"):
             self.assertIn(label, t)
+        for gone in ("TODO: email", "TODO: confirm degree name"):
+            self.assertNotIn(gone, t)
+
+    def test_degree_from_resume(self):
+        t = text(page(self.pub, "/"))
+        self.assertIn("B.S. in Mathematics, New York University", t)
+        self.assertIn("Expected May 2028", t)
+
+    def test_real_email_obfuscated(self):
+        h = page(self.pub, "/")
+        self.assertIn("lyulinze [at] gmail [dot] com", text(h))
+        self.assertNotIn("lyulinze@gmail.com", h)
+
+    def test_private_resume_details_absent(self):
+        for r in ROUTES:
+            t = text(page(self.pub, r))
+            self.assertNotRegex(t, r"\(?646\)?[ -]?526|2108|GPA|3\.84", r)
 
     def test_cv_nav_chip_without_file(self):
         nav = re.findall(r"<nav[^>]*>(.*?)</nav>", page(self.pub, "/"), re.S)[0]
@@ -139,7 +155,7 @@ class HideTodosHomeTests(unittest.TestCase):
     def test_no_chips_no_dangling_separators(self):
         h = page(self.pub, "/")
         self.assertEqual(todo_chips(h), [])
-        self.assertEqual(inner_text(h, "p", "links"), "GitHub")
+        self.assertEqual(inner_text(h, "p", "links"), "GitHub · lyulinze [at] gmail [dot] com")
         self.assertNotIn("TODO", text(h))
 
 
@@ -171,14 +187,18 @@ class DataPagesTests(unittest.TestCase):
 
     def test_coursework_and_no_grades(self):
         t = text(page(self.pub, "/coursework/"))
-        for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1134", "TODO: course code"):
+        for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1134", "TODO: course code",
+                  "Earlier mathematics", "Linear Algebra", "Theory of Probability"):
             self.assertIn(s, t)
         self.assertNotRegex(t, r"\b(GPA|grade:|[ABCDF][+-]?\s*\()")
 
     def test_teaching(self):
         t = text(page(self.pub, "/teaching/"))
-        for s in ("Peer Tutor", "Knack", "Spring 2027", "TOEFL", "TODO: other roles from resume"):
+        for s in ("Teaching & Work", "Peer Tutor", "Knack", "Spring 2027", "TOEFL", "ZhiLu",
+                  "IT Support Specialist Assistant", "October 2025", "Discrete Mathematics"):
             self.assertIn(s, t)
+        self.assertNotIn("TODO: other roles", t)
+        self.assertNotIn("TODO: confirm course titles", t)
 
     def test_one_h1_each(self):
         for r in ("/projects/", "/coursework/", "/teaching/"):
@@ -209,7 +229,7 @@ class HideTodosDataTests(unittest.TestCase):
 
     def test_todo_only_groups_hidden(self):
         t = text(page(self.pub, "/coursework/"))
-        self.assertNotIn("Earlier mathematics", t)
+        self.assertIn("Linear Algebra", t)
         self.assertNotIn("Planned", t)
         self.assertNotIn("TODO", t)
 
@@ -244,6 +264,15 @@ class MathTests(unittest.TestCase):
         self.assertNotRegex(t.lower(), r"mentor|supervis|advis(or|ed by)")
         self.assertEqual(len(tags(h, "h1")), 1)
         self.assertIn("<em>Nonlinear Dynamics and Chaos</em>", h)
+
+    def test_earlier_research_experience(self):
+        h = page(self.pub, "/research/")
+        t = text(h)
+        for s in ("Earlier research experience", "Nanjing Forestry University", "China Global Dialogue"):
+            self.assertIn(s, t)
+        hrefs = {a.get("href") for a in tags(h, "a")}
+        self.assertIn("https://doi.org/10.1016/j.envres.2023.116898", hrefs)
+        self.assertIn("https://chinaglobaldialogue.com/2022/09/19/environment-guiyang/", hrefs)
 
 
 class ProductionBuildTests(unittest.TestCase):

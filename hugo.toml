@@ -14,8 +14,8 @@ disableKinds = ["taxonomy", "term", "rss"]
   # Public email, stored in two parts so the full address never appears
   # in this public repo. Leave empty to show a TODO placeholder.
   [params.email]
-    user = ""
-    domain = ""
+    user = "lyulinze"
+    domain = "gmail.com"
 
 [markup.goldmark.renderer]
   unsafe = false

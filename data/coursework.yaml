@@ -16,7 +16,17 @@
       note: "Scaling, dimensional analysis, maps, ODEs"
 
 - group: "Earlier mathematics"
-  todo: "add earlier math courses (calculus, linear algebra, probability, etc.)"
+  courses:
+    - code: "TODO: course code"
+      title: "Multivariable Calculus"
+    - code: "TODO: course code"
+      title: "Discrete Mathematics"
+    - code: "TODO: course code"
+      title: "Linear Algebra"
+    - code: "TODO: course code"
+      title: "Theory of Probability"
+    - code: "TODO: course code"
+      title: "Ordinary Differential Equations"
 
 - group: "Computer Science (minor)"
   courses:

@@ -3,14 +3,28 @@
 # Fields (only role is required): role, org, dates, details, todos (list of TODO notes).
 
 - role: "Peer Tutor"
-  org: "Knack (NYU)"
-  details: "Tutoring MA-UY 1124, MA-UY 2114 and MA-UY 2314."
-  todos: ["confirm course titles, start date and status"]
+  org: "Knack, NYU Courant"
+  dates: "September 2026 – present"
+  details: >-
+    One-on-one and small-group tutoring for undergraduates in Calculus II
+    (MA-UY 1124), Multivariable Calculus (MA-UY 2114) and Discrete Mathematics
+    (MA-UY 2314).
 
 - role: "Grader"
   org: "NYU Department of Mathematics"
   dates: "Spring 2027"
 
-- role: "TOEFL English Tutor"
-  details: "Helped students prepare for the TOEFL exam."
-  todos: ["dates, location"]
+- role: "IT Support Specialist Assistant"
+  org: "NYU College of Arts and Science"
+  dates: "October 2025 – July 2026 · New York, NY"
+  details: >-
+    Front-line IT support: setting up and securing laptops, desktops and
+    accounts, testing macOS applications, and troubleshooting hardware and
+    software issues.
+
+- role: "Teaching Assistant"
+  org: "ZhiLu Educational Institution"
+  dates: "January – February 2024 · Nanjing, China"
+  details: >-
+    Taught TOEFL listening and speaking strategies to high school juniors,
+    helped with grading, and wrote progress reports on students' learning.

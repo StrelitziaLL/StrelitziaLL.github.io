@@ -298,6 +298,16 @@ class MathTests(unittest.TestCase):
         self.assertEqual(len(tags(h, "h1")), 1)
         self.assertIn("<em>Nonlinear Dynamics and Chaos</em>", h)
 
+    def test_interests_rendered_as_cards(self):
+        h = page(self.pub, "/research/")
+        cards = re.findall(r'<li class="?card"?>(.*?)</li>', h, re.S)
+        self.assertEqual([text(c).strip() for c in cards],
+                         ["Dynamical systems and chaos", "Mathematical theory of large models / LLMs",
+                          "Partial differential equations and applied analysis"])
+        t = text(h)
+        self.assertLess(t.index("Long-term goal"), t.index("Dynamical systems and chaos"))
+        self.assertLess(t.index("Dynamical systems and chaos"), t.index("Current self-study"))
+
     def test_earlier_research_experience(self):
         h = page(self.pub, "/research/")
         t = text(h)

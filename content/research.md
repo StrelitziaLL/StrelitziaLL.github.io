@@ -1,5 +1,10 @@
 ---
 title: "Research & Interests"
+# Research interests: shown as cards here (where {{< interests >}} sits) and on the home page.
+interests:
+  - "Dynamical systems and chaos"
+  - "Mathematical theory of large models / LLMs"
+  - "Partial differential equations and applied analysis"
 ---
 
 ## Long-term goal
@@ -8,9 +13,7 @@ PhD in mathematics, applied math direction.
 
 ## Research interests
 
-- Dynamical systems and chaos
-- Mathematical theory of large models / LLMs
-- Partial differential equations and applied analysis
+{{< interests >}}
 
 ## Current self-study
 

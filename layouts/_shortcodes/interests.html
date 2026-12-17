@@ -1,0 +1,8 @@
+{{- /* The research interests from this page's front matter, as cards. */ -}}
+{{- with .Page.Params.interests }}
+<ul class="cards interest-cards">
+  {{- range . }}
+  <li class="card">{{ . }}</li>
+  {{- end }}
+</ul>
+{{- end }}

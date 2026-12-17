@@ -220,8 +220,10 @@ class HomeTests(unittest.TestCase):
                   "Interests", "Photography", "Teaching & Work"):
             self.assertIn(s, t)
 
-    def test_no_photo_strip_without_photos(self):
-        self.assertNotIn("photo-strip", page(self.pub, "/"))
+    def test_home_photo_strip_shows_real_photos(self):
+        h = page(self.pub, "/")
+        strip = re.search(r'<ul class="?photo-strip"?[^>]*>(.*?)</ul>', h, re.S).group(1)
+        self.assertEqual(len(tags(strip, "img")), len(REAL_PHOTOS))
 
     def test_languages_not_shown(self):
         self.assertNotIn("Chinese", text(page(self.pub, "/")))
@@ -454,6 +456,9 @@ class ProductionBuildTests(unittest.TestCase):
 # ---------------------------------------------------------------- Task 5: photography
 FIXTURE_PHOTO = (FIXTURES / "photo-exif.jpg").read_bytes()
 SECRET = b"SECRET-EXIF-MARKER-1234"
+# The site's own photos; fixture-based gallery tests remove them to start from an empty folder.
+REAL_PHOTOS = sorted(p.relative_to(REPO).as_posix() for p in (REPO / "content" / "photography").iterdir()
+                     if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
 
 
 def gallery_imgs(html):
@@ -464,7 +469,7 @@ class GalleryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         assert SECRET in FIXTURE_PHOTO
-        cls.pub = build_site(extra_files={
+        cls.pub = build_site(remove=REAL_PHOTOS, extra_files={
             "content/photography/01-fixture.jpg": FIXTURE_PHOTO,
             "assets/images/profile.jpg": FIXTURE_PHOTO,
         })
@@ -516,7 +521,7 @@ class GalleryTests(unittest.TestCase):
 class GalleryCaptionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.pub = build_site(extra_files={
+        cls.pub = build_site(remove=REAL_PHOTOS, extra_files={
             "content/photography/01-fixture.jpg": FIXTURE_PHOTO,
             "content/photography/index.md": (
                 '---\ntitle: "Photography"\nlayout: "gallery"\nurl: "/interests/photography/"\nbuild:\n  publishResources: false\n'
@@ -534,13 +539,36 @@ class GalleryCaptionTests(unittest.TestCase):
 class EmptyGalleryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.pub = build_site()
+        cls.pub = build_site(remove=REAL_PHOTOS)
 
     def test_placeholder_when_empty(self):
         h = page(self.pub, "/interests/photography/")
         self.assertIn("TODO: photos", text(h))
         self.assertIn("Sony A7 II", text(h))
         self.assertEqual(len(tags(h, "h1")), 1)
+
+    def test_no_photo_strip_without_photos(self):
+        self.assertNotIn("photo-strip", page(self.pub, "/"))
+
+    def test_no_interests_cover_without_photos(self):
+        self.assertEqual(tags(page(self.pub, "/interests/"), "img"), [])
+
+
+class RealGalleryTests(unittest.TestCase):
+    """The photos actually in content/photography/."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site()
+
+    def test_every_photo_has_alt_and_caption(self):
+        h = page(self.pub, "/interests/photography/")
+        imgs = gallery_imgs(h)
+        self.assertEqual(len(imgs), len(REAL_PHOTOS))
+        self.assertTrue(all(i.get("alt") for i in imgs))
+        self.assertNotIn("TODO: alt text", text(h))
+        self.assertNotIn("TODO: photos", text(h))
+        self.assertEqual(text(h).count("Lake Minnewaska, NY"), 3)
 
 
 # ---------------------------------------------------------------- Interests section
@@ -556,7 +584,6 @@ class InterestsTests(unittest.TestCase):
         self.assertIn("/interests/photography/", {a.get("href") for a in tags(cards, "a")})
         self.assertIn("Photography", text(cards))
         self.assertIn("Sony A7 II", text(cards))
-        self.assertEqual(tags(h, "img"), [])  # no cover until there are photos
 
     def test_old_photography_url_redirects(self):
         old = (self.pub / "photography" / "index.html").read_text(encoding="utf-8")
@@ -602,7 +629,7 @@ class FixPassTests(unittest.TestCase):
     """Findings from the final review."""
 
     def test_hidden_todos_leave_no_empty_figcaption(self):
-        pub = build_site(configs=["hide-todos.toml"],
+        pub = build_site(configs=["hide-todos.toml"], remove=REAL_PHOTOS,
                          extra_files={"content/photography/01-fixture.jpg": FIXTURE_PHOTO})
         h = page(pub, "/interests/photography/")
         self.assertEqual(len(gallery_imgs(h)), 1)

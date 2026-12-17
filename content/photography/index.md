@@ -16,7 +16,19 @@ build:
 #     title: "Washington Square Park, 2026"   # optional caption (location/date)
 #     params:
 #       alt: "Describe what is in the photo"  # required; shown to screen readers
-resources: []
+resources:
+  - src: "01-minnewaska-reflection.jpg"
+    title: "Lake Minnewaska, NY"
+    params:
+      alt: "Calm blue lake reflecting a shoreline of pines and autumn trees under a clear sky, with a tall pine on the right"
+  - src: "02-minnewaska-cliffs.jpg"
+    title: "Lake Minnewaska, NY"
+    params:
+      alt: "White rock cliffs above a lake, lined with pines and orange autumn foliage, under a blue sky with thin clouds"
+  - src: "03-minnewaska-shoreline.jpg"
+    title: "Lake Minnewaska, NY"
+    params:
+      alt: "Wide blue sky over a dark blue lake, with a cliff and a band of autumn trees along the far shore"
 ---
 
 Street photography and people in New York City, plus portraits, shot on a Sony A7 II.

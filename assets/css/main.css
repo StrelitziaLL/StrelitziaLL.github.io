@@ -228,6 +228,12 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
   .profile { float: none; display: block; margin: 24px 0 0; }
 }
 
+/* Large screens: scale the whole column (text, menu, photo and width together),
+   so lines keep the same comfortable length. Phones and laptops are unchanged.
+   The gallery lightbox lives outside .wrap, so it is not affected. */
+@media (min-width: 1400px) { .wrap { zoom: 1.12; } }
+@media (min-width: 1800px) { .wrap { zoom: 1.25; } }
+
 /* Page transitions (Chrome, Edge, Safari 18.2+; other browsers just load the page).
    The content fades up into place; the menu underline glides to the new page's link. */
 @view-transition { navigation: auto; }

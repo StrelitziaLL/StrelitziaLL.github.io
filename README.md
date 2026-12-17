@@ -123,6 +123,31 @@ In `data/coursework.yaml`, under the right group:
       note: "optional note"
 ```
 
+### Attach your notes to a course
+
+1. Put the file in `static/notes/`, named after the course, e.g. `static/notes/ma-uy-4414-lecture-notes.pdf`.
+2. Under that course in `data/coursework.yaml`, add `notes`:
+
+   ```yaml
+       - code: "MA-UY 4414"
+         title: "Applied Partial Differential Equations"
+         notes:
+           - label: "Lecture notes"
+             file: "notes/ma-uy-4414-lecture-notes.pdf"
+           - label: "Notes on GitHub"          # a link elsewhere works too
+             url: "https://github.com/StrelitziaLL/..."
+   ```
+
+Each note shows as a small link under the course (a file also shows its type, e.g. PDF). The line
+"For some courses I've attached notes…" appears above the courses once any course has notes; change its
+wording in `content/coursework.md` → `notesIntro`. If a `file` is missing, the build stops with an error
+naming it, so a broken link never goes online.
+
+Before adding a file, check that it is only **your own** writing: no grades or graded/marked pages, no
+homework or exam solutions the course still uses, and no copies of the professor's slides or handouts.
+A PDF exported from Word or LaTeX can also carry your name or a file path in its properties
+(File → Properties in a PDF reader); the site publishes the file exactly as it is.
+
 ### Add a teaching role
 
 In `data/teaching.yaml`:
@@ -153,7 +178,7 @@ A photo without `alt` text shows a red TODO under it.
 ## Math
 
 Write LaTeX in Markdown pages and in project summaries and descriptions: `$...$` inline, `$$...$$` on its own line.
-(Course notes, teaching details and photo captions are plain text.) A long formula can't wrap on a phone, so put
+(Course `note` lines, teaching details and photo captions are plain text.) A long formula can't wrap on a phone, so put
 long ones on their own line with `$$...$$`, which scrolls sideways instead of widening the page.
 It is typeset when the site is built, so visitors download no math code, and a typo in a formula stops the
 build with an error naming the page. For a literal dollar sign, write `\$`.

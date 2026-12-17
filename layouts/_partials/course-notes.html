@@ -1,0 +1,31 @@
+{{- /* Links to a course's own notes (data/coursework.yaml → notes). Each note has a label and either
+       `file` (a path inside static/, e.g. "notes/ma-uy-4414.pdf") or `url` (a link elsewhere).
+       A missing file stops the build with an error naming it, so a broken link never goes online. */ -}}
+{{- $links := slice -}}
+{{- range . -}}
+  {{- $label := .label | default "Notes" -}}
+  {{- with .file -}}
+    {{- if hasPrefix . "TODO" -}}
+      {{- with partial "value.html" . }}{{ $links = $links | append . }}{{ end -}}
+    {{- else -}}
+      {{- $path := strings.TrimPrefix "/" . -}}
+      {{- if not (fileExists (path.Join "static" $path)) -}}
+        {{- errorf "data/coursework.yaml: notes file %q not found (put it in static/%s)" . $path -}}
+      {{- end -}}
+      {{- $kind := "" -}}
+      {{- with strings.TrimPrefix "." (path.Ext $path) }}{{ $kind = printf ` <span class="notes-kind">%s</span>` (upper .) }}{{ end -}}
+      {{- $links = $links | append (printf `<a class="notes-link" href="%s">%s%s</a>` ($path | relURL) ($label | htmlEscape) $kind) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- with .url -}}
+      {{- if hasPrefix . "TODO" -}}
+        {{- with partial "value.html" . }}{{ $links = $links | append . }}{{ end -}}
+      {{- else -}}
+        {{- $links = $links | append (printf `<a class="notes-link" href="%s">%s →</a>` (. | htmlEscape) ($label | htmlEscape)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- with $links }}
+<span class="notes"><span class="visually-hidden">My notes: </span>{{ delimit . " " | safeHTML }}</span>
+{{- end -}}

@@ -1,6 +1,11 @@
 {{ define "main" }}
 {{ partial "page-hero.html" . }}
 <div class="container page-body">
+  {{- $hasNotes := false }}
+  {{- range hugo.Data.coursework }}{{ range .courses }}{{ if .notes }}{{ $hasNotes = true }}{{ end }}{{ end }}{{ end }}
+  {{- if $hasNotes }}{{ with .Params.notesIntro }}
+  <p class="lead reveal">{{ . }}</p>
+  {{- end }}{{ end }}
   <div class="course-groups">
   {{- range $i, $g := hugo.Data.coursework }}
     {{- $todo := "" }}
@@ -15,6 +20,7 @@
           {{- with .code }}{{ with partial "value.html" . }}<span class="code">{{ . }}</span> {{ end }}{{ end -}}
           {{ .title }}
           {{- with .note }} <span class="note">— {{ . }}</span>{{ end -}}
+          {{- with .notes }}{{ partial "course-notes.html" . }}{{ end -}}
         </li>
         {{- end }}
       </ul>

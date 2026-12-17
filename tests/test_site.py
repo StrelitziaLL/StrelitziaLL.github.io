@@ -375,6 +375,62 @@ class MinimalEntryTests(unittest.TestCase):
             self.assertNotRegex(text(h), r"(^|\s)·(\s*·|\s*$)|\(\s*\)|,\s*,", r)
 
 
+NOTES_YAML = """\
+- group: "With notes"
+  courses:
+    - code: "MA-UY 4414"
+      title: "Applied PDE"
+      notes:
+        - label: "Lecture notes"
+          file: "notes/pde-notes.pdf"
+        - label: "Problem sets on GitHub"
+          url: "https://github.com/StrelitziaLL/example"
+    - code: "MA-UY 1044"
+      title: "Linear Algebra"
+"""
+
+
+class CourseNotesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site(extra_files={
+            "data/coursework.yaml": NOTES_YAML,
+            "static/notes/pde-notes.pdf": b"%PDF-1.4\n%%EOF\n",
+        })
+        cls.html = page(cls.pub, "/coursework/")
+
+    def test_file_note_linked_and_published(self):
+        links = [a for a in tags(self.html, "a") if a.get("href", "").endswith("notes/pde-notes.pdf")]
+        self.assertEqual(len(links), 1)
+        self.assertTrue((self.pub / "notes" / "pde-notes.pdf").is_file())
+        self.assertIn("Lecture notes", text(self.html))
+        self.assertIn("PDF", text(self.html))
+
+    def test_url_note_linked(self):
+        self.assertIn("https://github.com/StrelitziaLL/example",
+                      [a.get("href") for a in tags(self.html, "a")])
+
+    def test_intro_shown_when_notes_exist(self):
+        self.assertIn("feel free to use them for reference", text(self.html).lower())
+
+    def test_course_without_notes_has_no_links(self):
+        li = re.search(r"<li>(?:(?!</li>).)*Linear Algebra.*?</li>", self.html, re.S).group(0)
+        self.assertNotIn("notes-link", li)
+
+    def test_missing_file_stops_build(self):
+        with self.assertRaises(AssertionError) as cm:
+            build_site(extra_files={"data/coursework.yaml": NOTES_YAML})
+        self.assertIn("notes/pde-notes.pdf", str(cm.exception))
+
+
+class NoNotesTests(unittest.TestCase):
+    def test_no_intro_without_notes(self):
+        pub = build_site(extra_files={"data/coursework.yaml": NOTES_YAML.split("      notes:")[0]})
+        h = page(pub, "/coursework/")
+        self.assertNotIn("feel free to use them for reference", text(h).lower())
+        self.assertNotIn("notes-link", h)
+
+
 class HideTodosDataTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

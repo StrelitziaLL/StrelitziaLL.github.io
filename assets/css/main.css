@@ -428,6 +428,23 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 .courses li:first-child { border-top: 0; padding-top: 0; }
 .code { display: block; font-family: var(--sans); font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); }
 .note { display: block; color: var(--muted); font-size: 0.9em; }
+.notes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.notes-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--sans);
+  font-size: 0.82em;
+  font-weight: 600;
+  background: var(--chip);
+  border-radius: 999px;
+  padding: 2px 11px;
+  transition: background 0.2s;
+}
+.notes-link:hover { text-decoration: none; background: var(--chip); background: color-mix(in srgb, var(--accent) 16%, var(--chip)); }
+.notes-kind { font-size: 0.85em; letter-spacing: 0.04em; color: var(--muted); }
+.lead { color: var(--muted); max-width: 70ch; margin: 0 0 24px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* Photography: masonry columns, no JS needed */
 .gallery { list-style: none; padding: 0; margin: 28px 0 0; columns: 4; column-gap: 14px; }

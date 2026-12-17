@@ -1,7 +1,16 @@
 # Coursework groups, in page order. No grades, ever.
 #
 # Each group:  group (heading), courses (list), todo (optional TODO note).
-# Each course: code (or "TODO: course code"), title, note (optional).
+# Each course: code (or "TODO: course code"), title, note (optional), notes (optional).
+#
+# notes: your own notes for that course, shown as links under it. Each one has a label and either
+#   file: a path inside static/ (put the PDF in static/notes/), or
+#   url:  a link to somewhere else (GitHub, Overleaf, Google Drive, ...).
+#   notes:
+#     - label: "Lecture notes"
+#       file: "notes/ma-uy-4414-lecture-notes.pdf"
+#     - label: "Notes on GitHub"
+#       url: "https://github.com/StrelitziaLL/..."
 # A group with no courses is only shown while TODOs are visible.
 
 - group: "Mathematics (fall 2026)"

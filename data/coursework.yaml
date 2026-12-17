@@ -30,7 +30,7 @@
         convergence of sequences and series of functions; Fourier series and other orthogonal systems of
         functions, approximations theorems.
     - code: "MA-UY 4414"
-      title: "Applied Partial Differential Equations"
+      title: "Partial Differential Equations"
       note: "Taught by Prof. Lai-Sang Young; text: Strauss"
       notes:
         - label: "Lecture notes"
@@ -41,7 +41,7 @@
         in heat flow, wave propagation, and fluid flow. Analytical as well as some numerical solution
         techniques will be covered, with a focus on applications rather than analysis.
     - code: "MA-UY 4444"
-      title: "Mathematical Modeling"
+      title: "Introduction to Mathematical Modeling"
       note: "Scaling, dimensional analysis, maps, ODEs"
       credits: "4"
       description: |-
@@ -93,7 +93,7 @@
         Logic, proofs, set theory, functions, relations, asymptotic notation, recurrences, modeling
         computation, graph theory.
     - code: "MA-UY 3014"
-      title: "Probability"
+      title: "Theory of Probability"
       credits: "4"
       description: |-
         An introduction to the mathematical treatment of random phenomena occurring in the natural,
@@ -114,7 +114,7 @@
 - group: "Computer Science (minor)"
   courses:
     - code: "CS-UY 1114"
-      title: "Introduction to Programming and Problem Solving"
+      title: "Intro To Programming & Problem Solving"
       credits: "4"
       description: |-
         This course introduces problem solving and computer programming and is for undergraduate Computer
@@ -134,7 +134,7 @@
         and two-dimensional motions. Forces and acceleration. Conservation of energy and momentum.
         Rotations. The free and driven harmonic oscillator. Gravitation.
     - code: "PH-UY 2023"
-      title: "Electricity, Magnetism and Fluids"
+      title: "Electricity, Magnetism, & Fluids"
       credits: "3"
       description: |-
         This is the second course of a three-semester lecture sequence in general physics for science and
@@ -143,7 +143,7 @@
         potential. Capacitance. Magnetic forces. Magnetic field from a current loop. Inductance. Magnetism
         in matter. Current and resistance.
     - code: "PH-UY 2033"
-      title: "Waves, Optics and Thermodynamics"
+      title: "Waves, Optics, & Thermodynamics"
       credits: "3"
       description: |-
         This is the third course of a three-semester lecture sequence in general physics for science and
@@ -172,7 +172,7 @@
 - group: "Other courses"
   courses:
     - code: "DS-UA 111"
-      title: "Principles of Data Science"
+      title: "Principles of Data Science I"
       credits: "4"
       description: |-
         Principles of Data Science I is the first course in a two-part sequence that introduces foundational
@@ -196,8 +196,8 @@
         ethics, past and present; disability ethics and activism; ethical issues related to the environment
         and climate change; and ethical issues related to race and gender.
     - code: "STS-UY 4504"
-      title: "Advanced Seminar: Technology and Environmental Justice"
-      note: "Fall 2026"
+      title: "Advanced Seminar in Science and Technology"
+      note: "Topic: Technology and Environmental Justice (fall 2026)"
       credits: "4"
       description: |-
         The Advanced Seminar is a writing- and research-intensive course that will explore in-depth a topic

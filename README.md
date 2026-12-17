@@ -144,7 +144,7 @@ like `"CM-UY 1003, 1001"`, also add `source:` with the Bulletin address of the m
 
    ```yaml
        - code: "MA-UY 4414"
-         title: "Applied Partial Differential Equations"
+         title: "Partial Differential Equations"
          notes:
            - label: "Lecture notes"
              file: "notes/ma-uy-4414-lecture-notes.pdf"

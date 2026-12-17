@@ -322,11 +322,13 @@ class DataPagesTests(unittest.TestCase):
         for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1114",
                   "Earlier mathematics", "MA-UY 1044", "MA-UY 3014", "MA-UY 4444", "PH-UY 1013",
                   "STS-UY 2144",
-                  "Advanced Seminar: Technology and Environmental Justice"):
+                  "Advanced Seminar in Science and Technology", "Topic: Technology and Environmental Justice",
+                  "Partial Differential Equations", "Theory of Probability", "Introduction to Mathematical Modeling"):
             self.assertIn(s, t)
         self.assertNotRegex(t, r"\b(GPA|grade:|[ABCDF][+-]?\s*\()")
         self.assertNotRegex(t, r"\s(TR|[AB][+-]?)\s")
         self.assertNotIn("environmental justice and ethics", t)
+        self.assertNotIn("Applied Partial Differential Equations", t)
         for not_taken in ("Object-Oriented Programming", "Machine Learning", "TODO: course code",
                           "Planned", "Numerical Analysis", "CS-UY 1134"):
             self.assertNotIn(not_taken, t)

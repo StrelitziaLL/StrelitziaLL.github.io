@@ -4,7 +4,6 @@
 {{- $coursework := site.GetPage "/coursework" }}
 {{- $teaching := site.GetPage "/teaching" }}
 {{- $interests := site.GetPage "/interests" }}
-{{- $photography := site.GetPage "/photography" }}
 
 <section class="hero">
   <canvas class="hero-canvas" aria-hidden="true"></canvas>
@@ -107,26 +106,5 @@
     {{ partial "timeline.html" (dict "items" . "level" "h3") }}
   </div>
 </section>
-{{- end }}
-
-{{- with $photography }}
-  {{- $photos := first 6 (sort (.Resources.ByType "image") "Name") }}
-  {{- with $photos }}
-<section class="band band-alt">
-  <div class="container">
-    <div class="band-head reveal">
-      <h2>{{ $photography.Title }}</h2>
-      <a class="more" href="{{ $photography.RelPermalink }}">{{ $photography.LinkTitle }} <span aria-hidden="true">→</span></a>
-    </div>
-    <ul class="photo-strip">
-      {{- range $i, $p := . }}
-        {{- /* Re-encoded copy: no metadata is published. */}}
-        {{- $img := ($p.Filter images.AutoOrient).Fill "480x600 webp q75" }}
-      <li class="reveal" style="--d:{{ $i }}"><a href="{{ $photography.RelPermalink }}"><img src="{{ $img.RelPermalink }}" width="240" height="300" alt="{{ $p.Params.alt | default "" }}" loading="lazy" decoding="async"></a></li>
-      {{- end }}
-    </ul>
-  </div>
-</section>
-  {{- end }}
 {{- end }}
 {{ end }}

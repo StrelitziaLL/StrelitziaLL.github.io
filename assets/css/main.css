@@ -458,11 +458,6 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 @media (max-width: 760px) { .gallery { columns: 2; } }
 @media (max-width: 480px) { .gallery { columns: 1; } }
 
-/* Home: photo strip */
-.photo-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; list-style: none; padding: 0; margin: 0; }
-.photo-strip a { display: block; overflow: hidden; border-radius: 14px; }
-.photo-strip img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.6s var(--ease); }
-.photo-strip a:hover img { transform: scale(1.05); }
 
 /* Footer */
 .site-footer { border-top: 1px solid var(--rule); background: var(--bg-alt); padding: 40px 0; }

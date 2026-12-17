@@ -220,10 +220,11 @@ class HomeTests(unittest.TestCase):
                   "Interests", "Photography", "Teaching & Work"):
             self.assertIn(s, t)
 
-    def test_home_photo_strip_shows_real_photos(self):
+    def test_no_photography_band_on_home(self):
         h = page(self.pub, "/")
-        strip = re.search(r'<ul class="?photo-strip"?[^>]*>(.*?)</ul>', h, re.S).group(1)
-        self.assertEqual(len(tags(strip, "img")), len(REAL_PHOTOS))
+        self.assertNotIn("photo-strip", h)
+        self.assertEqual([h2 for h2 in re.findall(r"<h2[^>]*>(.*?)</h2>", h) if "Photography" in h2], [])
+        self.assertNotIn("/interests/photography/", {a.get("href") for a in tags(h, "a")})
 
     def test_languages_not_shown(self):
         self.assertNotIn("Chinese", text(page(self.pub, "/")))
@@ -558,14 +559,6 @@ class GalleryTests(unittest.TestCase):
         self.assertTrue(any(a.get("href", "").endswith(".webp") for a in tags(h, "a")))
         self.assertIn("TODO: alt text", text(h))
 
-    def test_home_photo_strip(self):
-        h = page(self.pub, "/")
-        strip = re.search(r'<ul class="?photo-strip"?[^>]*>(.*?)</ul>', h, re.S).group(1)
-        imgs = tags(strip, "img")
-        self.assertEqual(len(imgs), 1)
-        self.assertEqual(imgs[0].get("loading"), "lazy")
-        self.assertTrue(imgs[0]["src"].endswith(".webp"))
-
     def test_interests_cover_photo(self):
         imgs = tags(page(self.pub, "/interests/"), "img")
         self.assertEqual(len(imgs), 1)
@@ -608,9 +601,6 @@ class EmptyGalleryTests(unittest.TestCase):
         self.assertIn("TODO: photos", text(h))
         self.assertIn("Sony A7 II", text(h))
         self.assertEqual(len(tags(h, "h1")), 1)
-
-    def test_no_photo_strip_without_photos(self):
-        self.assertNotIn("photo-strip", page(self.pub, "/"))
 
     def test_no_interests_cover_without_photos(self):
         self.assertEqual(tags(page(self.pub, "/interests/"), "img"), [])

@@ -1,28 +1,30 @@
 {{ define "main" }}
-<article>
-  <h1>{{ .Title }}</h1>
-  {{- range hugo.Data.coursework }}
+{{ partial "page-hero.html" . }}
+<div class="container page-body">
+  <div class="course-groups">
+  {{- range $i, $g := hugo.Data.coursework }}
     {{- $todo := "" }}
-    {{- with .todo }}{{ $todo = partial "todo.html" . }}{{ end }}
-    {{- if or .courses $todo }}
-  <section>
-    <h2>{{ .group }}</h2>
-      {{- with .courses }}
-    <ul class="courses">
+    {{- with $g.todo }}{{ $todo = partial "todo.html" . }}{{ end }}
+    {{- if or $g.courses $todo }}
+    <section class="card reveal" style="--d:{{ math.Min $i 4 }}">
+      <h2>{{ $g.group }}</h2>
+      {{- with $g.courses }}
+      <ul class="courses">
         {{- range . }}
-      <li>
+        <li>
           {{- with .code }}{{ with partial "value.html" . }}<span class="code">{{ . }}</span> {{ end }}{{ end -}}
           {{ .title }}
           {{- with .note }} <span class="note">— {{ . }}</span>{{ end -}}
-      </li>
+        </li>
         {{- end }}
-    </ul>
+      </ul>
       {{- end }}
       {{- with $todo }}
-    <p>{{ . }}</p>
+      <p>{{ . }}</p>
       {{- end }}
-  </section>
+    </section>
     {{- end }}
   {{- end }}
-</article>
+  </div>
+</div>
 {{ end }}

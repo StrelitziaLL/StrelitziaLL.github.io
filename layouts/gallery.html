@@ -1,7 +1,9 @@
 {{ define "main" }}
-<article>
-  <h1>{{ .Title }}</h1>
-  {{ .Content }}
+{{ partial "page-hero.html" . }}
+<div class="container page-body">
+  {{- with .Content }}
+  <div class="prose reveal">{{ . }}</div>
+  {{- end }}
   {{- $photos := sort (.Resources.ByType "image") "Name" }}
   {{- with $photos }}
   <ul class="gallery">
@@ -25,7 +27,7 @@
       <figure class="photo">
         <a class="photo-link" href="{{ $large.RelPermalink }}"{{ with $caption }} data-caption="{{ . }}"{{ end }}>
           <img src="{{ $default.RelPermalink }}" srcset="{{ delimit $srcset ", " }}"
-               sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 220px"
+               sizes="(max-width: 480px) 100vw, (max-width: 760px) 50vw, (max-width: 1100px) 33vw, 340px"
                width="{{ $default.Width }}" height="{{ $default.Height }}"
                alt="{{ $alt }}" loading="lazy" decoding="async">
         </a>
@@ -44,5 +46,5 @@
   <p>{{ . }}</p>
     {{- end }}
   {{- end }}
-</article>
+</div>
 {{ end }}

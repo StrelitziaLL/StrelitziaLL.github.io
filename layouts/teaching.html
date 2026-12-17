@@ -1,29 +1,12 @@
 {{ define "main" }}
-<article>
-  <h1>{{ .Title }}</h1>
-  {{- with hugo.Data.teaching }}
-  <ul class="entries">
-    {{- range . }}
-    <li>
-      <h2 class="entry-title">{{ .role }}{{ with .org }}<span class="org">, {{ . }}</span>{{ end }}</h2>
-      {{- with .dates }}
-      <p class="meta">{{ . }}</p>
-      {{- end }}
-      {{- with .details }}
-      <p>{{ . }}</p>
-      {{- end }}
-      {{- $chips := slice }}
-      {{- range .todos }}{{ with partial "todo.html" . }}{{ $chips = $chips | append . }}{{ end }}{{ end }}
-      {{- with $chips }}
-      <p>{{ delimit . " " | safeHTML }}</p>
-      {{- end }}
-    </li>
-    {{- end }}
-  </ul>
-  {{- end }}
+{{ partial "page-hero.html" . }}
+<div class="container page-body">
+  {{ partial "timeline.html" (dict "items" hugo.Data.teaching "level" "h2") }}
   {{- with .Params.todo }}{{ with partial "todo.html" . }}
   <p>{{ . }}</p>
   {{- end }}{{ end }}
-  {{ .Content }}
-</article>
+  {{- with .Content }}
+  <div class="prose">{{ . }}</div>
+  {{- end }}
+</div>
 {{ end }}

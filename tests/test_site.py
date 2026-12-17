@@ -73,6 +73,13 @@ class ShellTests(unittest.TestCase):
     def test_head_marks_js(self):
         self.assertIn('classList.add("js")', page(self.pub, "/"))
 
+    def test_reveals_show_if_script_never_runs(self):
+        # If site.js is blocked or fails to load, the head script drops html.js so nothing stays hidden.
+        h = page(self.pub, "/")
+        self.assertRegex(h, r'setTimeout\(function\(\)\{window\.siteReady\|\|document\.documentElement\.classList\.remove\("js"\)\},3e3\)')
+        js = next((self.pub / "js").glob("*.js")).read_text(encoding="utf-8")
+        self.assertIn("window.siteReady=!0", js)
+
     def test_full_width_shell(self):
         h = page(self.pub, "/")
         self.assertNotIn('class=wrap', h)
@@ -253,6 +260,27 @@ class DataPagesTests(unittest.TestCase):
         self.assertNotIn("TODO: other roles", t)
         self.assertNotIn("TODO: confirm course titles", t)
 
+    def test_projects_cards(self):
+        h = page(self.pub, "/projects/")
+        self.assertIn("project-cards", h)
+        self.assertEqual(len(re.findall(r'<li class="?card', h)), 3)
+
+    def test_coursework_cards(self):
+        h = page(self.pub, "/coursework/")
+        self.assertEqual(len(re.findall(r'<section class="?card', h)), 6)
+
+    def test_teaching_timeline(self):
+        h = page(self.pub, "/teaching/")
+        tl = re.search(r'<ol class="?timeline"?>(.*?)</ol>', h, re.S).group(1)
+        self.assertEqual(len(re.findall(r"<li\b", tl)), 4)
+        self.assertEqual(len(re.findall(r"<h2 class=\"?tl-title", tl)), 4)
+
+    def test_inner_pages_have_page_hero(self):
+        for r in ("/research/", "/projects/", "/coursework/", "/teaching/", "/photography/"):
+            hero = re.search(r'<header class="?page-hero"?>(.*?)</header>', page(self.pub, r), re.S)
+            self.assertIsNotNone(hero, r)
+            self.assertIn("<h1", hero.group(1), r)
+
     def test_one_h1_each(self):
         for r in ("/projects/", "/coursework/", "/teaching/"):
             self.assertEqual(len(tags(page(self.pub, r), "h1")), 1, r)
@@ -324,9 +352,15 @@ class MathTests(unittest.TestCase):
         self.assertEqual([text(c).strip() for c in cards],
                          ["Dynamical systems and chaos", "Mathematical theory of large models / LLMs",
                           "Partial differential equations and applied analysis"])
-        t = text(h)
+        t = text(re.search(r"<article[^>]*>(.*?)</article>", h, re.S).group(1))
         self.assertLess(t.index("Long-term goal"), t.index("Dynamical systems and chaos"))
         self.assertLess(t.index("Dynamical systems and chaos"), t.index("Current self-study"))
+
+    def test_research_has_section_sidebar(self):
+        h = page(self.pub, "/research/")
+        toc = re.search(r'<aside class="?toc[^>]*>(.*?)</aside>', h, re.S).group(1)
+        self.assertEqual([text(a).strip() for a in re.findall(r"<a[^>]*>(.*?)</a>", toc, re.S)],
+                         ["Long-term goal", "Research interests", "Current self-study", "Earlier research experience"])
 
     def test_earlier_research_experience(self):
         h = page(self.pub, "/research/")

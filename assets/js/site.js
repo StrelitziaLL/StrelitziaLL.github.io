@@ -1,5 +1,6 @@
 // Small progressive enhancements. The site works without this file.
 (function () {
+  window.siteReady = true; // tells the head script's 3 s fallback that reveals are handled here
   var root = document.documentElement;
 
   // Light/dark theme. A click is remembered in localStorage; until then the site follows
@@ -80,12 +81,33 @@
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     reveals.forEach(function (el) { io.observe(el); });
   }
 
   initHero();
+  initToc();
   initLightbox();
+
+  // "On this page" sidebar: highlight the section being read.
+  function initToc() {
+    var links = Array.prototype.slice.call(document.querySelectorAll(".toc a[href^='#']"));
+    if (!links.length || !("IntersectionObserver" in window)) return;
+    var byId = {};
+    links.forEach(function (a) { byId[decodeURIComponent(a.getAttribute("href").slice(1))] = a; });
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove("active"); });
+        var a = byId[e.target.id];
+        if (a) a.classList.add("active");
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    Object.keys(byId).forEach(function (id) {
+      var h = document.getElementById(id);
+      if (h) spy.observe(h);
+    });
+  }
 
   // Home hero: particles tracing the Lorenz attractor (σ = 10, ρ = 28, β = 8/3), leaving fading trails.
   // Pauses when the hero is off screen or the tab is hidden; with reduced motion it draws one still frame.

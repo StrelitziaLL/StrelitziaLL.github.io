@@ -1,13 +1,15 @@
 {{ define "main" }}
-<article>
-  <h1>{{ .Title }}</h1>
+{{ partial "page-hero.html" . }}
+<div class="container page-body">
   {{- with hugo.Data.projects }}
-  <ul class="entries">
-    {{- range . }}
-    <li>{{ partial "project-entry.html" (dict "p" . "page" $) }}</li>
+  <ul class="cards project-cards">
+    {{- range $i, $p := . }}
+    <li class="card reveal" style="--d:{{ math.Min $i 4 }}">{{ partial "project-entry.html" (dict "p" $p "page" $) }}</li>
     {{- end }}
   </ul>
   {{- end }}
-  {{ .Content }}
-</article>
+  {{- with .Content }}
+  <div class="prose reveal">{{ . }}</div>
+  {{- end }}
+</div>
 {{ end }}

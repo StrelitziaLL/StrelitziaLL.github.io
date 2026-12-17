@@ -20,6 +20,11 @@ disableKinds = ["taxonomy", "term", "rss"]
 [markup.goldmark.renderer]
   unsafe = false
 
+# "On this page" sidebar on text pages: list the ## headings only.
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 2
+
 # Math: write $...$ (inline) or $$...$$ (display) in Markdown. It is typeset
 # when the site is built (layouts/_markup/render-passthrough.html).
 # For a literal dollar sign, write \$.

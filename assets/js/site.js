@@ -1,6 +1,5 @@
 // Small progressive enhancements. The site works without this file.
 (function () {
-  window.siteReady = true; // tells the head script's 3 s fallback that reveals are handled here
   var root = document.documentElement;
 
   // Light/dark theme. A click is remembered in localStorage; until then the site follows
@@ -73,17 +72,30 @@
   onScroll();
 
   // Scroll reveal: .reveal blocks fade up as they enter the screen (CSS hides them only under html.js).
+  // Once a block has faded in, both classes are dropped so its own transitions (card hover lift) apply again.
   var reveals = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+  function settle(el) { el.classList.remove("reveal", "in"); }
+  function show(el) {
+    el.classList.add("in");
+    var fallback = setTimeout(function () { settle(el); }, 2000);
+    el.addEventListener("transitionend", function done(e) {
+      if (e.target !== el || e.propertyName !== "opacity") return;
+      clearTimeout(fallback);
+      el.removeEventListener("transitionend", done);
+      settle(el);
+    });
+  }
   if (still || !("IntersectionObserver" in window)) {
-    reveals.forEach(function (el) { el.classList.add("in"); });
+    reveals.forEach(settle);
   } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        if (e.isIntersecting) { io.unobserve(e.target); show(e.target); }
       });
     }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     reveals.forEach(function (el) { io.observe(el); });
   }
+  window.siteReady = true; // reveals are handled: the head script's 3 s fallback can stand down
 
   initHero();
   initToc();
@@ -116,7 +128,9 @@
     var ctx = canvas && canvas.getContext && canvas.getContext("2d");
     if (!ctx) return;
 
-    var S = 10, R = 28, B = 8 / 3, DT = 0.005, STEPS = 3;
+    // Drawn at about 30 frames a second to keep the CPU cost low.
+    var S = 10, R = 28, B = 8 / 3, DT = 0.005, STEPS = 6, FRAME_MS = 1000 / 30;
+    var rafId = 0, last = 0;
     var w = 0, h = 0, scale = 1, cx = 0, cy = 0, angle = 0.6;
     var colors = [], running = false, visible = true, frame = 0;
     var pts = [];
@@ -162,24 +176,33 @@
       ctx.lineWidth = 1; ctx.globalAlpha = 0.35;
       for (var n = 0; n < 900; n++) pts.forEach(segment);
     }
-    function tick() {
+    function tick(now) {
+      rafId = 0;
       if (!running) return;
+      rafId = requestAnimationFrame(tick);
+      if (now - last < FRAME_MS) return;
+      last = now;
       // Fade old trails toward transparent, whatever the theme's background.
       ctx.globalCompositeOperation = "destination-out";
       ctx.globalAlpha = 1;
-      ctx.fillStyle = "rgba(0,0,0,0.045)";
+      ctx.fillStyle = "rgba(0,0,0,0.085)";
       ctx.fillRect(0, 0, w, h);
       ctx.globalCompositeOperation = "source-over";
       ctx.lineWidth = 1.4; ctx.globalAlpha = 0.75;
-      angle += 0.0012;
+      angle += 0.0024;
       for (var n = 0; n < STEPS; n++) pts.forEach(segment);
-      if (++frame % 120 === 0) readColors();
-      requestAnimationFrame(tick);
+      if (++frame % 60 === 0) readColors();
     }
+    // Exactly one frame loop at a time: stopping cancels the queued frame.
     function update() {
       var go = visible && !document.hidden && !still;
-      if (go && !running) { running = true; requestAnimationFrame(tick); }
-      else if (!go) running = false;
+      if (go && !running) {
+        running = true;
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      } else if (!go) {
+        running = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      }
     }
 
     readColors();
@@ -191,7 +214,7 @@
         .observe(root, { attributes: true, attributeFilter: ["data-theme"] });
     }
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; update(); }).observe(canvas);
+      new IntersectionObserver(function (entries) { visible = entries[entries.length - 1].isIntersecting; update(); }).observe(canvas);
     }
     document.addEventListener("visibilitychange", update);
     update();

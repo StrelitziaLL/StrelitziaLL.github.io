@@ -68,7 +68,50 @@ class ShellTests(unittest.TestCase):
     def test_reduced_motion_shows_reveals(self):
         css = next((self.pub / "css").glob("*.css")).read_text(encoding="utf-8")
         reduced = css[css.rindex("prefers-reduced-motion"):]
-        self.assertRegex(reduced, r"\.js \.reveal\{[^}]*opacity:1")
+        self.assertRegex(reduced, r"\.js \.reveal:not\(\.in\)\{[^}]*opacity:1")
+
+    def _css(self):
+        return next((self.pub / "css").glob("*.css")).read_text(encoding="utf-8")
+
+    def test_card_hover_not_blocked_by_reveal(self):
+        # Revealed cards must get their own hover lift back: hidden state only on :not(.in),
+        # and site.js drops the reveal classes once the fade-in has finished.
+        self.assertIn(".js .reveal:not(.in){", self._css())
+        src = (REPO / "assets/js/site.js").read_text(encoding="utf-8")
+        self.assertIn("transitionend", src)
+        self.assertIn('classList.remove("reveal", "in")', src)
+
+    def test_site_ready_set_only_after_reveals_handled(self):
+        src = (REPO / "assets/js/site.js").read_text(encoding="utf-8")
+        self.assertGreater(src.index("window.siteReady = true"), src.index("reveals.forEach"))
+
+    def test_hero_loop_single_and_capped(self):
+        src = (REPO / "assets/js/site.js").read_text(encoding="utf-8")
+        self.assertIn("cancelAnimationFrame(rafId)", src)
+        self.assertIn("entries[entries.length - 1]", src)
+        self.assertIn("FRAME_MS", src)
+
+    def test_color_mix_has_fallback(self):
+        css = self._css()
+        # Browsers without color-mix() drop that declaration; an earlier plain one must remain.
+        for sel in (".site-header{", ".hero::after{"):
+            rule = css[css.index(sel):css.index("}", css.index(sel))]
+            backgrounds = re.findall(r"background:([^;]*)", rule)
+            self.assertGreaterEqual(len(backgrounds), 2, sel)
+            self.assertNotIn("color-mix", backgrounds[0], sel)
+
+    def test_no_js_dark_primary_button_readable(self):
+        css = self._css()
+        block = css[css.index("@media(prefers-color-scheme:dark)"):]
+        block = block[:block.index("}}") + 2]
+        self.assertIn(".btn-primary", block)
+
+    def test_print_shows_everything(self):
+        css = self._css()
+        self.assertIn("@media print", css)
+        pr = css[css.index("@media print"):]
+        self.assertRegex(pr, r"\.js \.reveal:not\(\.in\)\{[^}]*opacity:1")
+        self.assertRegex(pr, r"\.gradient-text\{[^}]*color:var\(--fg\)")
 
     def test_head_marks_js(self):
         self.assertIn('classList.add("js")', page(self.pub, "/"))

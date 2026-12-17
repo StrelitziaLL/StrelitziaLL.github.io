@@ -17,7 +17,8 @@
       {{- end }}
       <div class="category-body">
         <h2><a class="card-link" href="{{ $c.RelPermalink }}">{{ $c.LinkTitle }}</a> <span class="arrow" aria-hidden="true">→</span></h2>
-        {{- with strings.TrimSpace $c.Plain }}
+        {{- /* .Plain keeps typographer entities (&rsquo;); unescape so they are escaped only once. */}}
+        {{- with strings.TrimSpace (htmlUnescape $c.Plain) }}
         <p>{{ . }}</p>
         {{- end }}
       </div>

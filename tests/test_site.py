@@ -642,6 +642,27 @@ class InterestsTests(unittest.TestCase):
         self.assertIn("Photography", text(cards))
         self.assertIn("Sony A7 II", text(cards))
 
+    def test_interests_page_lists_anime_and_light_novels_in_order(self):
+        h = page(self.pub, "/interests/")
+        cards = re.search(r'<ul class="?cards[^>]*>(.*?)</ul>', h, re.S).group(1)
+        hrefs = [a.get("href") for a in tags(cards, "a")]
+        self.assertEqual(hrefs, ["/interests/photography/", "/interests/anime/", "/interests/light-novels/"])
+        for s in ("Anime", "Japanese Light Novels"):
+            self.assertIn(s, text(cards))
+        self.assertIn("I’ve", text(cards))
+        self.assertNotIn("&amp;rsquo;", cards)
+        self.assertNotIn("&rsquo;", text(cards))
+
+    def test_new_interest_pages_link_back(self):
+        for route in ("/interests/anime/", "/interests/light-novels/"):
+            hero = re.search(r'<header class="?page-hero"?>(.*?)</header>', page(self.pub, route), re.S).group(1)
+            self.assertIn("/interests/", {a.get("href") for a in tags(hero, "a")}, route)
+
+    def test_home_interests_card_lists_all(self):
+        t = text(page(self.pub, "/"))
+        for s in ("Photography", "Anime", "Japanese Light Novels"):
+            self.assertIn(s, t)
+
     def test_old_photography_url_redirects(self):
         old = (self.pub / "photography" / "index.html").read_text(encoding="utf-8")
         self.assertIn("refresh", old)
@@ -653,7 +674,7 @@ class InterestsTests(unittest.TestCase):
         self.assertIn("/interests/", {a.get("href") for a in tags(hero, "a")})
 
     def test_nav_marks_interests_inside_section(self):
-        for route in ("/interests/", "/interests/photography/"):
+        for route in ("/interests/", "/interests/photography/", "/interests/anime/", "/interests/light-novels/"):
             nav = re.findall(r"<nav[^>]*>(.*?)</nav>", page(self.pub, route), re.S)[0]
             current = [a for a in tags(nav, "a") if "aria-current" in a]
             self.assertEqual([a.get("href") for a in current], ["/interests/"], route)
@@ -666,7 +687,8 @@ class InterestsTests(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- Task 6: whole site
-ROUTES = ["/", "/research/", "/projects/", "/coursework/", "/teaching/", "/interests/", "/interests/photography/"]
+ROUTES = ["/", "/research/", "/projects/", "/coursework/", "/teaching/", "/interests/", "/interests/photography/",
+          "/interests/anime/", "/interests/light-novels/"]
 # Phone-number shapes, without tripping on years, date ranges or course codes.
 PHONE_RE = (r"(?<!\d)(?:\+\d{1,3}[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}(?!\d)"  # 212-555-0123
             r"|(?<!\d)1\d{2}[\s-]?\d{4}[\s-]?\d{4}(?!\d)"                                     # 138 1234 5678

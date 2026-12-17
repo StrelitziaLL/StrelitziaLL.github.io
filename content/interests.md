@@ -5,4 +5,6 @@ layout: "interests"
 # the card shows that page's title and intro text, plus its first photo if it has photos.
 categories:
   - "/photography"
+  - "/anime"
+  - "/light-novels"
 ---

@@ -44,6 +44,18 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(len(toggles), 1)
         self.assertIn("hidden", toggles[0])
 
+    def test_browser_bar_color_matches_theme(self):
+        metas = [m for m in tags(page(self.pub, "/"), "meta") if m.get("name") == "theme-color"]
+        self.assertEqual(len(metas), 1)
+        self.assertEqual(metas[0].get("content"), "#fdfdfb")
+
+    def test_page_transitions_off_with_reduced_motion(self):
+        css = next((self.pub / "css").glob("*.css")).read_text(encoding="utf-8")
+        self.assertRegex(css, r"@view-transition\s*\{\s*navigation:\s*auto")
+        reduced = css[css.rindex("prefers-reduced-motion"):]
+        self.assertRegex(reduced, r"@view-transition\s*\{\s*navigation:\s*none")
+        self.assertIn("::view-transition-group(*)", reduced)
+
     def test_assets_small(self):
         size = sum(p.stat().st_size for p in self.pub.rglob("*") if p.suffix in (".css", ".js"))
         self.assertLess(size, 20_000)

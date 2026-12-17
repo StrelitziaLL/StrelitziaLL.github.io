@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex">
 {{- end }}
 {{/* Set the theme before the stylesheet loads so there is no flash of the wrong one. */}}
-<script>(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)})();</script>
+{{/* Browser bar color (phones, Safari); site.js keeps it in step with the theme. */}}
+<meta name="theme-color" content="#fdfdfb">
+<script>(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t);if(t==="dark"){document.querySelector('meta[name="theme-color"]').setAttribute("content","#16171a")}})();</script>
 {{- with resources.Get "css/main.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{- end }}

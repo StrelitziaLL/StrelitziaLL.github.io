@@ -2,19 +2,54 @@
 (function () {
   var root = document.documentElement;
 
-  // Light/dark toggle: remembered in localStorage.
+  // Light/dark theme. A click is remembered in localStorage; until then the site follows
+  // the browser's own light/dark setting (Chrome's Appearance setting or the system's), live.
   var toggle = document.querySelector(".theme-toggle");
+  var bar = document.querySelector('meta[name="theme-color"]');
+  var systemDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
+
+  function syncControls() {
+    if (toggle) toggle.setAttribute("aria-pressed", String(root.getAttribute("data-theme") === "dark"));
+    if (bar) bar.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
+  }
+
+  function setTheme(next) {
+    if (root.getAttribute("data-theme") === next) return;
+    var apply = function () { root.setAttribute("data-theme", next); syncControls(); };
+    if (!document.startViewTransition || (reduceMotion && reduceMotion.matches)) { apply(); return; }
+
+    // Spread the new theme in a circle from the toggle button.
+    var r = toggle && !toggle.hidden ? toggle.getBoundingClientRect() : null;
+    var x = r ? r.left + r.width / 2 : innerWidth / 2;
+    var y = r ? r.top + r.height / 2 : 0;
+    var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("theme-switching");
+    var vt = document.startViewTransition(apply);
+    vt.ready.then(function () {
+      root.animate(
+        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
+        { duration: 600, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }, function () {});
+    vt.finished.then(done, done);
+    function done() { root.classList.remove("theme-switching"); }
+  }
+
+  syncControls();
   if (toggle) {
-    var sync = function () {
-      toggle.setAttribute("aria-pressed", String(root.getAttribute("data-theme") === "dark"));
-    };
     toggle.hidden = false;
-    sync();
     toggle.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
       try { localStorage.setItem("theme", next); } catch (e) { /* private mode */ }
-      sync();
+      setTheme(next);
+    });
+  }
+  if (systemDark && systemDark.addEventListener) {
+    systemDark.addEventListener("change", function (e) {
+      var saved;
+      try { saved = localStorage.getItem("theme"); } catch (err) { /* private mode */ }
+      if (saved !== "light" && saved !== "dark") setTheme(e.matches ? "dark" : "light");
     });
   }
 

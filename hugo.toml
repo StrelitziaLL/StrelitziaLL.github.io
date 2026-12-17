@@ -17,6 +17,11 @@ disableKinds = ["taxonomy", "term", "rss"]
     user = "lyulinze"
     domain = "gmail.com"
 
+  # Other profiles, shown after GitHub · email · CV. Add more blocks for Google Scholar etc.
+  [[params.profiles]]
+    label = "LinkedIn"
+    url = "https://www.linkedin.com/in/linze-lyu-92a405378"
+
 [markup.goldmark.renderer]
   unsafe = false
 

@@ -173,10 +173,15 @@ class HomeTests(unittest.TestCase):
 
     def test_todo_chips_present(self):
         t = text(page(self.pub, "/"))
-        for label in ("TODO: photo", "TODO: other profiles"):
+        for label in ("TODO: photo",):
             self.assertIn(label, t)
-        for gone in ("TODO: email", "TODO: confirm degree name", "TODO: CV"):
+        for gone in ("TODO: email", "TODO: confirm degree name", "TODO: CV", "TODO: other profiles"):
             self.assertNotIn(gone, t)
+
+    def test_linkedin_link(self):
+        links = [a for a in tags(page(self.pub, "/"), "a")
+                 if a.get("href") == "https://www.linkedin.com/in/linze-lyu-92a405378"]
+        self.assertTrue(links)
 
     def test_degree_from_resume(self):
         t = text(page(self.pub, "/"))
@@ -268,7 +273,7 @@ class HideTodosHomeTests(unittest.TestCase):
     def test_no_chips_no_dangling_separators(self):
         h = page(self.pub, "/")
         self.assertEqual(todo_chips(h), [])
-        self.assertEqual(inner_text(h, "p", "links"), "GitHub · lyulinze [at] gmail [dot] com · CV")
+        self.assertEqual(inner_text(h, "p", "links"), "GitHub · lyulinze [at] gmail [dot] com · CV · LinkedIn")
         self.assertNotIn("TODO", text(h))
 
 

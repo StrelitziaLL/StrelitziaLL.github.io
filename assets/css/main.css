@@ -321,10 +321,11 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 .interest-cards .card { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
 
 /* Timeline (teaching and work) */
-/* Each role draws the line from its own dot's centre to the next dot's centre, so line and dots always meet.
+/* Each role draws the line from its own dot's centre to the next dot's centre, so line and dots always meet;
+   after the last dot the line fades out.
    --tl-c is the dot's centre: 6px from the top + half of the 16px dot. */
 .timeline { --tl-c: 14px; --tl-gap: 28px; list-style: none; padding: 0; margin: 0; position: relative; max-width: 820px; }
-.timeline > li:not(:last-child)::after {
+.timeline > li::after {
   content: "";
   position: absolute;
   left: 7px; /* centre of the 16px dot, minus half the 2px line */
@@ -333,6 +334,7 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
   width: 2px;
   background: linear-gradient(var(--accent), var(--accent-2));
 }
+.timeline > li:last-child::after { bottom: 0; background: linear-gradient(var(--accent), transparent); }
 .timeline > li { position: relative; padding: 0 0 36px 40px; }
 .timeline > li:last-child { padding-bottom: 0; }
 .timeline > li::before {
@@ -357,7 +359,8 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 /* Wide screens: the timeline runs left to right, one column per role. */
 @media (min-width: 1100px) {
   .timeline { max-width: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 var(--tl-gap); }
-  .timeline > li:not(:last-child)::after { left: 8px; top: calc(var(--tl-c) - 1px); bottom: auto; width: calc(100% + var(--tl-gap)); height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .timeline > li::after { left: 8px; top: calc(var(--tl-c) - 1px); bottom: auto; width: calc(100% + var(--tl-gap)); height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .timeline > li:last-child::after { bottom: auto; width: calc(100% - 8px); background: linear-gradient(90deg, var(--accent), transparent); }
   .timeline > li, .timeline > li:last-child { padding: 40px 0 0; }
 }
 

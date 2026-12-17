@@ -118,8 +118,13 @@ class ShellTests(unittest.TestCase):
         # one long line under the whole list drifted off the dots and ran past the last one.
         css = self._css()
         self.assertNotIn(".timeline::before", css)
-        self.assertIn(".timeline>li:not(:last-child)::after", css)
+        self.assertIn(".timeline>li::after", css)
         self.assertIn("--tl-c:14px", css)
+        # After the last dot the line fades out instead of stopping dead.
+        tail = re.findall(r"\.timeline>li:last-child::after\{([^}]*)\}", css)
+        self.assertEqual(len(tail), 2, "one tail rule for each layout")
+        for rule in tail:
+            self.assertIn("transparent)", rule)
 
     def test_head_marks_js(self):
         self.assertIn('classList.add("js")', page(self.pub, "/"))

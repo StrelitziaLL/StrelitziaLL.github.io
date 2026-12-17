@@ -59,6 +59,10 @@ correctly, math is typeset, photos lose their metadata, nothing private leaks. R
 - Tagline, GitHub link: `hugo.toml` → `[params]`.
 - Degree line: `content/_index.md` → `affiliation`. Delete the `degreeTodo` line once confirmed.
 - Profile photo: save it as `assets/images/profile.jpg`. It is cropped to a 13:16 portrait automatically.
+- Research interests: `content/research.md` → the `interests` list at the top. They appear as cards on the
+  Research page (where `{{< interests >}}` sits in the text) and on the home page.
+- Other page text (Research, Projects intro, Photography intro): the Markdown files in `content/`. On text pages,
+  every `##` heading also appears in the "On this page" sidebar.
 
 ### Email
 

@@ -1,6 +1,10 @@
 ---
 title: "Photography"
 layout: "gallery"
+# Lives under Interests; the old /photography/ address redirects here.
+url: "/interests/photography/"
+aliases: ["/photography/"]
+parent: "/interests"
 # Only resized copies (metadata removed) are published, never the original files.
 build:
   publishResources: false

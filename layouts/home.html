@@ -3,6 +3,7 @@
 {{- $projects := site.GetPage "/projects" }}
 {{- $coursework := site.GetPage "/coursework" }}
 {{- $teaching := site.GetPage "/teaching" }}
+{{- $interests := site.GetPage "/interests" }}
 {{- $photography := site.GetPage "/photography" }}
 
 <section class="hero">
@@ -79,12 +80,14 @@
         {{- end }}
       </li>
       {{- end }}
-      {{- with $photography }}
+      {{- with $interests }}
       <li class="card reveal" style="--d:3">
         <span class="card-index">04</span>
         <h3><a class="card-link" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> <span class="arrow" aria-hidden="true">→</span></h3>
-        {{- with strings.TrimSpace .Plain }}
-        <p class="meta">{{ . }}</p>
+        {{- $names := slice }}
+        {{- range .Params.categories }}{{ with site.GetPage . }}{{ $names = $names | append .LinkTitle }}{{ end }}{{ end }}
+        {{- with $names }}
+        <ul class="card-list">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
         {{- end }}
       </li>
       {{- end }}

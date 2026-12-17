@@ -24,7 +24,7 @@ class ShellTests(unittest.TestCase):
     def test_nav_order(self):
         nav = re.findall(r"<nav[^>]*>(.*?)</nav>", page(self.pub, "/"), re.S)[0]
         self.assertEqual(re.findall(r">([^<>]+)</a>", nav)[:6],
-                         ["About", "Research", "Projects", "Coursework", "Teaching", "Photography"])
+                         ["About", "Research", "Projects", "Coursework", "Teaching", "Interests"])
 
     def test_no_third_party_requests(self):
         h = page(self.pub, "/")
@@ -217,7 +217,7 @@ class HomeTests(unittest.TestCase):
     def test_home_bands(self):
         t = text(page(self.pub, "/"))
         for s in ("Dynamical systems and chaos", "Peer Tutor", "IT Support Specialist Assistant",
-                  "Street photography", "Teaching & Work"):
+                  "Interests", "Photography", "Teaching & Work"):
             self.assertIn(s, t)
 
     def test_no_photo_strip_without_photos(self):
@@ -345,7 +345,8 @@ class DataPagesTests(unittest.TestCase):
         self.assertEqual(len(re.findall(r"<h2 class=\"?tl-title", tl)), 4)
 
     def test_inner_pages_have_page_hero(self):
-        for r in ("/research/", "/projects/", "/coursework/", "/teaching/", "/photography/"):
+        for r in ("/research/", "/projects/", "/coursework/", "/teaching/", "/interests/",
+                  "/interests/photography/"):
             hero = re.search(r'<header class="?page-hero"?>(.*?)</header>', page(self.pub, r), re.S)
             self.assertIsNotNone(hero, r)
             self.assertIn("<h1", hero.group(1), r)
@@ -475,18 +476,18 @@ class GalleryTests(unittest.TestCase):
                 self.assertNotIn(SECRET, p.read_bytes(), p)
 
     def test_orientation_applied(self):
-        img = gallery_imgs(page(self.pub, "/photography/"))[0]
+        img = gallery_imgs(page(self.pub, "/interests/photography/"))[0]
         self.assertGreater(int(img["height"]), int(img["width"]))  # Orientation 6 -> portrait
 
     def test_lazy_and_sized(self):
-        img = gallery_imgs(page(self.pub, "/photography/"))[0]
+        img = gallery_imgs(page(self.pub, "/interests/photography/"))[0]
         self.assertEqual(img["loading"], "lazy")
         self.assertIn("width", img)
         self.assertIn(".webp", img["srcset"])
         self.assertGreaterEqual(img["srcset"].count(".webp"), 2)
 
     def test_thumbnail_links(self):
-        h = page(self.pub, "/photography/")
+        h = page(self.pub, "/interests/photography/")
         self.assertTrue(any(a.get("href", "").endswith(".webp") for a in tags(h, "a")))
         self.assertIn("TODO: alt text", text(h))
 
@@ -497,6 +498,12 @@ class GalleryTests(unittest.TestCase):
         self.assertEqual(len(imgs), 1)
         self.assertEqual(imgs[0].get("loading"), "lazy")
         self.assertTrue(imgs[0]["src"].endswith(".webp"))
+
+    def test_interests_cover_photo(self):
+        imgs = tags(page(self.pub, "/interests/"), "img")
+        self.assertEqual(len(imgs), 1)
+        self.assertTrue(imgs[0]["src"].endswith(".webp"))
+        self.assertEqual(imgs[0].get("loading"), "lazy")
 
     def test_profile_photo_processed(self):
         imgs = [t for t in tags(page(self.pub, "/"), "img") if "profile" in t.get("class", "")]
@@ -512,13 +519,13 @@ class GalleryCaptionTests(unittest.TestCase):
         cls.pub = build_site(extra_files={
             "content/photography/01-fixture.jpg": FIXTURE_PHOTO,
             "content/photography/index.md": (
-                '---\ntitle: "Photography"\nlayout: "gallery"\nbuild:\n  publishResources: false\n'
+                '---\ntitle: "Photography"\nlayout: "gallery"\nurl: "/interests/photography/"\nbuild:\n  publishResources: false\n'
                 'resources:\n  - src: "01-fixture.jpg"\n    title: "Test caption"\n'
                 '    params:\n      alt: "Test alt text"\n---\n'),
         })
 
     def test_alt_and_caption_from_front_matter(self):
-        h = page(self.pub, "/photography/")
+        h = page(self.pub, "/interests/photography/")
         self.assertEqual(gallery_imgs(h)[0]["alt"], "Test alt text")
         self.assertIn("Test caption", text(h))
         self.assertNotIn("TODO: alt text", text(h))
@@ -530,14 +537,52 @@ class EmptyGalleryTests(unittest.TestCase):
         cls.pub = build_site()
 
     def test_placeholder_when_empty(self):
-        h = page(self.pub, "/photography/")
+        h = page(self.pub, "/interests/photography/")
         self.assertIn("TODO: photos", text(h))
         self.assertIn("Sony A7 II", text(h))
         self.assertEqual(len(tags(h, "h1")), 1)
 
 
+# ---------------------------------------------------------------- Interests section
+class InterestsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site()
+
+    def test_interests_page_lists_photography(self):
+        h = page(self.pub, "/interests/")
+        self.assertEqual(text(re.search(r"<h1[^>]*>(.*?)</h1>", h, re.S).group(1)).strip(), "Interests")
+        cards = re.search(r'<ul class="?cards[^>]*>(.*?)</ul>', h, re.S).group(1)
+        self.assertIn("/interests/photography/", {a.get("href") for a in tags(cards, "a")})
+        self.assertIn("Photography", text(cards))
+        self.assertIn("Sony A7 II", text(cards))
+        self.assertEqual(tags(h, "img"), [])  # no cover until there are photos
+
+    def test_old_photography_url_redirects(self):
+        old = (self.pub / "photography" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("refresh", old)
+        self.assertIn("/interests/photography/", old)
+
+    def test_photography_links_back_to_interests(self):
+        hero = re.search(r'<header class="?page-hero"?>(.*?)</header>',
+                         page(self.pub, "/interests/photography/"), re.S).group(1)
+        self.assertIn("/interests/", {a.get("href") for a in tags(hero, "a")})
+
+    def test_nav_marks_interests_inside_section(self):
+        for route in ("/interests/", "/interests/photography/"):
+            nav = re.findall(r"<nav[^>]*>(.*?)</nav>", page(self.pub, route), re.S)[0]
+            current = [a for a in tags(nav, "a") if "aria-current" in a]
+            self.assertEqual([a.get("href") for a in current], ["/interests/"], route)
+
+    def test_home_interests_card(self):
+        h = page(self.pub, "/")
+        self.assertIn("/interests/", {a.get("href") for a in tags(h, "a")})
+        self.assertNotIn('href="/photography/"', h)
+        self.assertNotIn("href=/photography/", h)
+
+
 # ---------------------------------------------------------------- Task 6: whole site
-ROUTES = ["/", "/research/", "/projects/", "/coursework/", "/teaching/", "/photography/"]
+ROUTES = ["/", "/research/", "/projects/", "/coursework/", "/teaching/", "/interests/", "/interests/photography/"]
 # Phone-number shapes, without tripping on years, date ranges or course codes.
 PHONE_RE = (r"(?<!\d)(?:\+\d{1,3}[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}(?!\d)"  # 212-555-0123
             r"|(?<!\d)1\d{2}[\s-]?\d{4}[\s-]?\d{4}(?!\d)"                                     # 138 1234 5678
@@ -559,7 +604,7 @@ class FixPassTests(unittest.TestCase):
     def test_hidden_todos_leave_no_empty_figcaption(self):
         pub = build_site(configs=["hide-todos.toml"],
                          extra_files={"content/photography/01-fixture.jpg": FIXTURE_PHOTO})
-        h = page(pub, "/photography/")
+        h = page(pub, "/interests/photography/")
         self.assertEqual(len(gallery_imgs(h)), 1)
         self.assertNotRegex(h, r"<figcaption[^>]*>\s*</figcaption>")
 

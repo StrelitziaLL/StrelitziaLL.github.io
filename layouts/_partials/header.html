@@ -9,7 +9,11 @@
           {{ partial "todo.html" (printf "%s (PDF)" .Name) }}
         {{- else }}
           {{- $url := .URL | relURL }}
-          <a href="{{ $url }}"{{ if eq $url $.RelPermalink }} aria-current="page"{{ end }}>{{ .Name }}</a>
+          {{- /* "page" on the item's own page; "true" anywhere inside its section (e.g. Interests → Photography). */}}
+          {{- $current := "" }}
+          {{- if eq $url $.RelPermalink }}{{ $current = "page" }}
+          {{- else if and (ne $url ("/" | relURL)) (strings.HasPrefix $.RelPermalink $url) }}{{ $current = "true" }}{{ end }}
+          <a href="{{ $url }}"{{ with $current }} aria-current="{{ . }}"{{ end }}>{{ .Name }}</a>
         {{- end }}
       {{- end }}
     </nav>

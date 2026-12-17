@@ -1,0 +1,29 @@
+{{ define "main" }}
+{{ partial "page-hero.html" . }}
+<div class="container page-body">
+  {{- with .Content }}
+  <div class="prose reveal">{{ . }}</div>
+  {{- end }}
+  {{- $categories := slice }}
+  {{- range .Params.categories }}{{ with site.GetPage . }}{{ $categories = $categories | append . }}{{ end }}{{ end }}
+  {{- with $categories }}
+  <ul class="cards category-cards">
+    {{- range $i, $c := . }}
+    <li class="card reveal" style="--d:{{ math.Min $i 4 }}">
+      {{- with index (sort ($c.Resources.ByType "image") "Name") 0 }}
+        {{- /* Re-encoded copy: no metadata is published. */}}
+        {{- $img := (.Filter images.AutoOrient).Fill "800x500 webp q75" }}
+      <img class="category-cover" src="{{ $img.RelPermalink }}" width="800" height="500" alt="" loading="lazy" decoding="async">
+      {{- end }}
+      <div class="category-body">
+        <h2><a class="card-link" href="{{ $c.RelPermalink }}">{{ $c.LinkTitle }}</a> <span class="arrow" aria-hidden="true">→</span></h2>
+        {{- with strings.TrimSpace $c.Plain }}
+        <p>{{ . }}</p>
+        {{- end }}
+      </div>
+    </li>
+    {{- end }}
+  </ul>
+  {{- end }}
+</div>
+{{ end }}

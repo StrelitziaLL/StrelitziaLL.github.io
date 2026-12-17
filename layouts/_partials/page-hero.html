@@ -1,6 +1,10 @@
-{{- /* Title band at the top of every inner page. */ -}}
+{{- /* Title band at the top of every inner page. A page with `parent` in its front matter
+       (e.g. Photography → Interests) gets a link back to that page above its title. */ -}}
 <header class="page-hero">
   <div class="container">
+    {{- with .Params.parent }}{{ with site.GetPage . }}
+    <p class="eyebrow reveal"><a class="back-link" href="{{ .RelPermalink }}"><span aria-hidden="true">←</span> {{ .LinkTitle }}</a></p>
+    {{- end }}{{ end }}
     <h1 class="reveal">{{ .Title }}</h1>
   </div>
 </header>

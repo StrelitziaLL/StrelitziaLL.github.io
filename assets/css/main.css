@@ -107,7 +107,7 @@ a:hover { text-decoration: underline; }
 .site-name:hover { text-decoration: none; }
 .site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; font-size: 15px; font-weight: 500; }
 .site-header nav a { color: var(--muted); }
-.site-header nav a[aria-current="page"] { color: var(--fg); font-weight: 600; }
+.site-header nav a[aria-current] { color: var(--fg); font-weight: 600; }
 
 /* Menu links: an underline draws in from the left on hover and slides away to the right.
    The current page keeps its underline, which glides to the new link on page change. */
@@ -128,7 +128,7 @@ a:hover { text-decoration: underline; }
 }
 .site-header nav a:hover::after,
 .site-header nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
-.site-header nav a[aria-current="page"]::after { transform: scaleX(1); }
+.site-header nav a[aria-current]::after { transform: scaleX(1); }
 .theme-toggle {
   font: inherit;
   font-size: 15px;
@@ -365,6 +365,16 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 }
 
 /* Inner pages */
+.back-link { color: inherit; }
+.back-link:hover { text-decoration: none; opacity: 0.8; }
+
+/* Interests: one card per category, with a cover photo when the category has photos. */
+.category-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.category-cards .card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.category-cover { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--chip); }
+.category-body { padding: 26px 26px 24px; }
+.category-body h2 { font-size: 1.4rem; margin: 0 0 10px; }
+.category-body p { margin: 0; color: var(--muted); }
 .page-hero {
   position: relative;
   padding: clamp(56px, 8vw, 104px) 0 clamp(28px, 4vw, 48px);
@@ -509,7 +519,7 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
    The content fades up into place; the menu underline glides to the new page's link. */
 @view-transition { navigation: auto; }
 main { view-transition-name: page; }
-.site-header nav a[aria-current="page"]::after { view-transition-name: nav-current; }
+.site-header nav a[aria-current]::after { view-transition-name: nav-current; }
 ::view-transition-old(page) { animation: 160ms ease-in both page-out; }
 ::view-transition-new(page) { animation: 340ms var(--ease) 60ms both page-in; }
 ::view-transition-group(nav-current) { animation-duration: 420ms; animation-timing-function: var(--ease); }

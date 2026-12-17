@@ -27,7 +27,11 @@
 
 {{- $profile := "" }}
 {{- with resources.Get "images/profile.jpg" }}
-  {{- $img := (.Filter images.AutoOrient).Fill "520x640 webp q80" }}
+  {{- /* 13:16 crop at up to 520x640 (sharp on high-density screens); a smaller photo is cropped at
+         its own size instead of being stretched up, which would blur it. */}}
+  {{- $src := .Filter images.AutoOrient }}
+  {{- $w := int (math.Min 520 $src.Width (math.Floor (div (mul $src.Height 13) 16.0))) }}
+  {{- $img := $src.Fill (printf "%dx%d webp q80" $w (int (div (mul $w 16) 13))) }}
   {{- $profile = printf `<img class="profile" src="%s" width="260" height="320" alt="%s">` $img.RelPermalink (site.Title | htmlEscape) }}
 {{- else }}
   {{- with partial "todo.html" "photo" }}{{ $profile = printf `<div class="profile profile-todo">%s</div>` . }}{{ end }}

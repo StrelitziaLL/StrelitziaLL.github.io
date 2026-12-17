@@ -185,11 +185,9 @@ class HomeTests(unittest.TestCase):
         self.assertTrue(any(a.get("href") == "https://github.com/StrelitziaLL"
                             for a in tags(page(self.pub, "/"), "a")))
 
-    def test_todo_chips_present(self):
+    def test_no_todo_chips_left_on_home(self):
         t = text(page(self.pub, "/"))
-        for label in ("TODO: photo",):
-            self.assertIn(label, t)
-        for gone in ("TODO: email", "TODO: confirm degree name", "TODO: CV", "TODO: other profiles"):
+        for gone in ("TODO: photo", "TODO: email", "TODO: confirm degree name", "TODO: CV", "TODO: other profiles"):
             self.assertNotIn(gone, t)
 
     def test_linkedin_link(self):
@@ -655,6 +653,39 @@ class GalleryTests(unittest.TestCase):
         self.assertTrue(imgs[0]["src"].endswith(".webp"))
         self.assertNotEqual(imgs[0].get("loading"), "lazy")
         self.assertNotIn("TODO: photo", text(page(self.pub, "/")))
+
+
+def webp_size(data):
+    """(width, height) of a WebP file, from its header."""
+    kind = data[12:16]
+    if kind == b"VP8 ":
+        return (int.from_bytes(data[26:28], "little") & 0x3FFF, int.from_bytes(data[28:30], "little") & 0x3FFF)
+    if kind == b"VP8L":
+        bits = int.from_bytes(data[21:25], "little")
+        return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
+    if kind == b"VP8X":
+        return (int.from_bytes(data[24:27], "little") + 1, int.from_bytes(data[27:30], "little") + 1)
+    raise ValueError(kind)
+
+
+class RealProfilePhotoTests(unittest.TestCase):
+    """The profile photo actually in assets/images/."""
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site()
+
+    def test_profile_shown_cropped_and_not_upscaled(self):
+        imgs = [t for t in tags(page(self.pub, "/"), "img") if "profile" in t.get("class", "")]
+        self.assertEqual(len(imgs), 1)
+        self.assertEqual(imgs[0].get("alt"), "Linze Lyu")
+        w, h = webp_size((self.pub / imgs[0]["src"].lstrip("/")).read_bytes())
+        self.assertLessEqual(w, 520)
+        self.assertLessEqual(w, 295)  # the source photo is 295 px wide
+        self.assertAlmostEqual(w / h, 13 / 16, delta=0.01)
+        self.assertNotIn("TODO: photo", text(page(self.pub, "/")))
+
+    def test_original_photo_not_published(self):
+        self.assertEqual(list(self.pub.rglob("profile.jpg")), [])
 
 
 class GalleryCaptionTests(unittest.TestCase):

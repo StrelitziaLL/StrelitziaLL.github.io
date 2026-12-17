@@ -4,7 +4,7 @@
   {{- with hugo.Data.projects }}
   <ul class="entries">
     {{- range . }}
-    <li>{{ partial "project-entry.html" (dict "p" . "full" true "page" $) }}</li>
+    <li>{{ partial "project-entry.html" (dict "p" . "page" $) }}</li>
     {{- end }}
   </ul>
   {{- end }}

@@ -93,7 +93,6 @@ Add an entry to `data/projects.yaml` (the comment at the top lists every field):
 ```yaml
 - title: "Project title"
   status: "in progress"
-  summary: "One line for the home page."
   description: |-
     A paragraph for the Projects page. *Markdown* and math like $x^2$ work,
     and a literal dollar sign is written \$5.
@@ -101,10 +100,9 @@ Add an entry to `data/projects.yaml` (the comment at the top lists every field):
   links:
     - label: "GitHub"
       url: "https://github.com/StrelitziaLL/repository-name"
-  featured: false   # true = also listed under "Selected projects" on the home page
 ```
 
-Write `description` (and any `summary` with a `\$`) as a `|-` block like above: inside "double quotes",
+Write `description` as a `|-` block like above: inside "double quotes",
 YAML rejects `\$` and the build stops with "found unknown escape character".
 
 ### Add a course

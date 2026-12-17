@@ -152,9 +152,10 @@ class DataPagesTests(unittest.TestCase):
     def test_projects_all_present_in_order(self):
         t = text(page(self.pub, "/projects/"))
         idx = [t.index(s) for s in ("Counter-Mapping Environmental Justice", "Red Hill Water Contamination",
-                                    "Arknights AI Advisor", "Userscripts")]
+                                    "Userscripts")]
         self.assertEqual(idx, sorted(idx))
-        self.assertIn("marking the tile to deploy on", t)
+        self.assertIn("trade-offs between climate", t)
+        self.assertNotIn("Arknights", t)
         self.assertIn("TODO: status", t)
         self.assertIn("TODO: link", t)
         self.assertIn("TODO: Lean or Python projects", t)
@@ -163,12 +164,10 @@ class DataPagesTests(unittest.TestCase):
         self.assertTrue(any(a.get("href") == "https://github.com/StrelitziaLL/userscripts"
                             for a in tags(page(self.pub, "/projects/"), "a")))
 
-    def test_featured_on_home(self):
+    def test_no_project_list_on_home(self):
         t = text(page(self.pub, "/"))
-        for s in ("Arknights AI Advisor", "Userscripts", "Counter-Mapping"):
-            self.assertIn(s, t)
-        self.assertNotIn("Red Hill", t)
-        self.assertTrue(any(a.get("href") == "/projects/" for a in tags(page(self.pub, "/"), "a")))
+        for s in ("Selected projects", "All projects", "Counter-Mapping", "Red Hill", "Userscripts", "Arknights"):
+            self.assertNotIn(s, t)
 
     def test_coursework_and_no_grades(self):
         t = text(page(self.pub, "/coursework/"))
@@ -190,7 +189,7 @@ class MinimalEntryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pub = build_site(extra_files={
-            "data/projects.yaml": '- title: "Only a title"\n  status: "maintained"\n  featured: true\n',
+            "data/projects.yaml": '- title: "Only a title"\n  status: "maintained"\n',
             "data/teaching.yaml": '- role: "Only a role"\n',
             "data/coursework.yaml": '- group: "Only a group"\n  courses:\n    - title: "Only a course"\n',
         })
@@ -360,15 +359,6 @@ class FixPassTests(unittest.TestCase):
         h = page(pub, "/photography/")
         self.assertEqual(len(gallery_imgs(h)), 1)
         self.assertNotRegex(h, r"<figcaption[^>]*>\s*</figcaption>")
-
-    def test_summary_renders_math_and_escaped_dollar(self):
-        pub = build_site(extra_files={"data/projects.yaml":
-            '- title: "Math summary"\n  featured: true\n  summary: |-\n    Costs \\$5 and $x^2$.\n'})
-        h = page(pub, "/")
-        self.assertIn("<math", h)
-        self.assertIn("Costs $5 and", text(h))
-        self.assertNotIn("\\$", text(h))
-        self.assertNotIn("<p class=entry-summary><p>", h)
 
     def test_readme_project_example_builds(self):
         readme = (REPO / "README.md").read_text(encoding="utf-8")

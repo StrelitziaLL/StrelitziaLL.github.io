@@ -4,15 +4,12 @@
 #   title:       project name
 #   status:      e.g. "in design", "completed", "maintained" (or "TODO: status")
 #   todos:       extra TODO notes shown next to the status
-#   summary:     one line, used on the home page when featured
 #   description: Markdown, shown on the Projects page
 #   tags:        list of short tags
 #   links:       list of {label, url}; url may be "TODO: link"
-#   featured:    true to list it under "Selected projects" on the home page
 
 - title: "Counter-Mapping Environmental Justice: The East River Park Flood Wall"
   status: "TODO: status"
-  summary: "A research paper using counter-mapping to examine the East River Park flood wall in Manhattan."
   description: >-
     A research paper using counter-mapping to examine trade-offs between climate
     infrastructure and environmental justice, through the case of the East Side
@@ -23,12 +20,10 @@
   links:
     - label: "Paper"
       url: "TODO: link"
-  featured: true
 
 - title: "Red Hill Water Contamination: Group Presentation"
   status: "completed"
   todos: ["confirm status"]
-  summary: "A group presentation on the 2021 Red Hill jet fuel leak in Hawaiʻi."
   description: >-
     A group presentation on the 2021 Red Hill jet fuel leak that contaminated
     drinking water in Hawaiʻi, covering what happened, why it is an environmental
@@ -38,31 +33,11 @@
   links:
     - label: "Slides"
       url: "TODO: link"
-  featured: false
-
-- title: "Arknights AI Advisor"
-  status: "in design"
-  summary: "A PC tool that reads the game screen of Arknights and uses Claude to give strategy advice. It's an advisor, not a bot."
-  description: |-
-    A PC tool that reads the game screen of Arknights (a tower-defense game) and uses Claude to give strategy advice. The player still makes every move. It's an advisor, not a bot. Planned features:
-
-    - automatically recognizes whether I'm in a fixed stage or roguelike mode
-    - generates a plan before each battle
-    - watches the battle live and warns if it predicts a loss
-    - advises on roguelike choices outside battle
-    - shows advice in a side panel and an on-game overlay, marking the tile to deploy on with an arrow for facing direction
-  tags: ["AI", "computer vision", "Claude", "desktop tool"]
-  links:
-    - label: "Repository"
-      url: "TODO: link"
-  featured: true
 
 - title: "Userscripts"
   status: "maintained"
-  summary: "A public collection of my Violentmonkey userscripts, auto-updating from GitHub."
   description: "A public collection of my Violentmonkey userscripts, auto-updating from GitHub."
   tags: ["JavaScript", "browser extensions"]
   links:
     - label: "GitHub"
       url: "https://github.com/StrelitziaLL/userscripts"
-  featured: true

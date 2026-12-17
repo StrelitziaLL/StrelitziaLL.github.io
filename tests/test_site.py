@@ -113,6 +113,14 @@ class ShellTests(unittest.TestCase):
         self.assertRegex(pr, r"\.js \.reveal:not\(\.in\)\{[^}]*opacity:1")
         self.assertRegex(pr, r"\.gradient-text\{[^}]*color:var\(--fg\)")
 
+    def test_timeline_line_meets_dots(self):
+        # The line is drawn per role, from its dot's centre to the next dot's centre;
+        # one long line under the whole list drifted off the dots and ran past the last one.
+        css = self._css()
+        self.assertNotIn(".timeline::before", css)
+        self.assertIn(".timeline>li:not(:last-child)::after", css)
+        self.assertIn("--tl-c:14px", css)
+
     def test_head_marks_js(self):
         self.assertIn('classList.add("js")', page(self.pub, "/"))
 

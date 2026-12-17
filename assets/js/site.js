@@ -66,7 +66,7 @@
 
   var still = reduceMotion && reduceMotion.matches;
 
-  // Header: a thin rule and a slimmer bar once the page has scrolled.
+  // Header: a thin rule once the page has scrolled.
   function onScroll() { root.classList.toggle("scrolled", window.scrollY > 8); }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();

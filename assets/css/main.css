@@ -82,7 +82,7 @@ a:hover { text-decoration: underline; }
 .skip-link { position: absolute; left: -9999px; top: 8px; background: var(--bg); padding: 4px 10px; z-index: 100; }
 .skip-link:focus { left: 8px; }
 
-/* Header: full width, sticky, translucent; shrinks once the page scrolls (site.js sets .scrolled). */
+/* Header: full width, sticky, translucent; keeps its height and gains a thin rule once the page scrolls (site.js sets .scrolled). */
 .site-header {
   position: sticky;
   top: 0;
@@ -100,9 +100,7 @@ a:hover { text-decoration: underline; }
   align-items: center;
   gap: 8px 24px;
   min-height: var(--header-h);
-  transition: min-height 0.3s var(--ease);
 }
-.scrolled .header-inner { min-height: 56px; }
 .site-name { font-family: var(--serif); font-size: 21px; font-weight: 700; color: var(--fg); margin-right: auto; letter-spacing: -0.01em; }
 .site-name:hover { text-decoration: none; }
 .site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; font-size: 15px; font-weight: 500; }

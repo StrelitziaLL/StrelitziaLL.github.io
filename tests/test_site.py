@@ -91,6 +91,10 @@ class ShellTests(unittest.TestCase):
         self.assertIn("entries[entries.length - 1]", src)
         self.assertIn("FRAME_MS", src)
 
+    def test_header_keeps_height_on_scroll(self):
+        css = self._css()
+        self.assertNotIn(".scrolled .header-inner", css)
+
     def test_color_mix_has_fallback(self):
         css = self._css()
         # Browsers without color-mix() drop that declaration; an earlier plain one must remain.

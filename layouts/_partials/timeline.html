@@ -1,0 +1,23 @@
+{{- /* Teaching and work roles as a vertical timeline.
+       Context: dict "items" (list from data/teaching.yaml) "level" (heading tag, e.g. "h2" or "h3"). */ -}}
+{{- $level := .level | default "h3" -}}
+{{- with .items }}
+<ol class="timeline">
+  {{- range $i, $e := . }}
+  <li class="reveal" style="--d:{{ math.Min $i 4 }}">
+    {{- with $e.dates }}
+    <p class="meta">{{ . }}</p>
+    {{- end }}
+    {{ printf "<%s class=\"tl-title\">" $level | safeHTML }}{{ $e.role }}{{ with $e.org }}<span class="org">, {{ . }}</span>{{ end }}{{ printf "</%s>" $level | safeHTML }}
+    {{- with $e.details }}
+    <p>{{ . }}</p>
+    {{- end }}
+    {{- $chips := slice }}
+    {{- range $e.todos }}{{ with partial "todo.html" . }}{{ $chips = $chips | append . }}{{ end }}{{ end }}
+    {{- with $chips }}
+    <p>{{ delimit . " " | safeHTML }}</p>
+    {{- end }}
+  </li>
+  {{- end }}
+</ol>
+{{- end }}

@@ -135,6 +135,26 @@ class HomeTests(unittest.TestCase):
         self.assertTrue(any(a.get("href") == "/cv.pdf" for a in tags(h, "a")))
         self.assertTrue((self.pub / "cv.pdf").read_bytes().startswith(b"%PDF"))
 
+    def test_home_hero(self):
+        h = page(self.pub, "/")
+        hero = re.search(r'<section class="?hero"?[^>]*>(.*?)</section>', h, re.S).group(1)
+        canvases = tags(h, "canvas")
+        self.assertEqual(len(canvases), 1)
+        self.assertIn("hero-canvas", canvases[0].get("class", ""))
+        self.assertEqual(canvases[0].get("aria-hidden"), "true")
+        self.assertEqual(text(re.search(r"<h1[^>]*>(.*?)</h1>", hero, re.S).group(1)).strip(), "Linze Lyu")
+        hrefs = {a.get("href") for a in tags(hero, "a")}
+        self.assertTrue({"/research/", "/projects/", "/cv.pdf"} <= hrefs, hrefs)
+
+    def test_home_bands(self):
+        t = text(page(self.pub, "/"))
+        for s in ("Dynamical systems and chaos", "Peer Tutor", "IT Support Specialist Assistant",
+                  "Street photography", "Teaching & Work"):
+            self.assertIn(s, t)
+
+    def test_no_photo_strip_without_photos(self):
+        self.assertNotIn("photo-strip", page(self.pub, "/"))
+
     def test_languages_not_shown(self):
         self.assertNotIn("Chinese", text(page(self.pub, "/")))
 
@@ -366,6 +386,14 @@ class GalleryTests(unittest.TestCase):
         h = page(self.pub, "/photography/")
         self.assertTrue(any(a.get("href", "").endswith(".webp") for a in tags(h, "a")))
         self.assertIn("TODO: alt text", text(h))
+
+    def test_home_photo_strip(self):
+        h = page(self.pub, "/")
+        strip = re.search(r'<ul class="?photo-strip"?[^>]*>(.*?)</ul>', h, re.S).group(1)
+        imgs = tags(strip, "img")
+        self.assertEqual(len(imgs), 1)
+        self.assertEqual(imgs[0].get("loading"), "lazy")
+        self.assertTrue(imgs[0]["src"].endswith(".webp"))
 
     def test_profile_photo_processed(self):
         imgs = [t for t in tags(page(self.pub, "/"), "img") if "profile" in t.get("class", "")]

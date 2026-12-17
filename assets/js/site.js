@@ -84,7 +84,96 @@
     reveals.forEach(function (el) { io.observe(el); });
   }
 
+  initHero();
   initLightbox();
+
+  // Home hero: particles tracing the Lorenz attractor (σ = 10, ρ = 28, β = 8/3), leaving fading trails.
+  // Pauses when the hero is off screen or the tab is hidden; with reduced motion it draws one still frame.
+  function initHero() {
+    var canvas = document.querySelector(".hero-canvas");
+    var ctx = canvas && canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return;
+
+    var S = 10, R = 28, B = 8 / 3, DT = 0.005, STEPS = 3;
+    var w = 0, h = 0, scale = 1, cx = 0, cy = 0, angle = 0.6;
+    var colors = [], running = false, visible = true, frame = 0;
+    var pts = [];
+    for (var i = 0; i < 14; i++) {
+      var p = { x: Math.random() * 30 - 15, y: Math.random() * 30 - 15, z: Math.random() * 30 + 5 };
+      for (var k = 0; k < 600; k++) step(p); // settle onto the attractor before drawing
+      pts.push(p);
+    }
+
+    function step(p) {
+      var dx = S * (p.y - p.x), dy = p.x * (R - p.z) - p.y, dz = p.x * p.y - B * p.z;
+      p.x += dx * DT; p.y += dy * DT; p.z += dz * DT;
+    }
+    function project(p) {
+      var c = Math.cos(angle), s = Math.sin(angle);
+      return [cx + (p.x * c - p.y * s) * scale, cy - (p.z - 25) * scale];
+    }
+    function readColors() {
+      var cs = getComputedStyle(root);
+      colors = [cs.getPropertyValue("--accent").trim(), cs.getPropertyValue("--accent-2").trim()];
+    }
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var r = canvas.getBoundingClientRect();
+      w = r.width; h = r.height;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var wide = w > 860;
+      scale = Math.min(wide ? w * 0.5 : w, h) / (wide ? 58 : 70);
+      cx = wide ? w * 0.7 : w * 0.5;
+      cy = h * 0.5;
+      ctx.clearRect(0, 0, w, h);
+      if (still) drawStill();
+    }
+    function segment(p, i) {
+      var a = project(p);
+      step(p);
+      var b = project(p);
+      ctx.strokeStyle = colors[i % 2];
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    function drawStill() {
+      ctx.lineWidth = 1; ctx.globalAlpha = 0.35;
+      for (var n = 0; n < 900; n++) pts.forEach(segment);
+    }
+    function tick() {
+      if (!running) return;
+      // Fade old trails toward transparent, whatever the theme's background.
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(0,0,0,0.045)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.lineWidth = 1.4; ctx.globalAlpha = 0.75;
+      angle += 0.0012;
+      for (var n = 0; n < STEPS; n++) pts.forEach(segment);
+      if (++frame % 120 === 0) readColors();
+      requestAnimationFrame(tick);
+    }
+    function update() {
+      var go = visible && !document.hidden && !still;
+      if (go && !running) { running = true; requestAnimationFrame(tick); }
+      else if (!go) running = false;
+    }
+
+    readColors();
+    resize();
+    var resizeTimer;
+    window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 150); });
+    if (window.MutationObserver) {
+      new MutationObserver(function () { readColors(); if (still) resize(); })
+        .observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; update(); }).observe(canvas);
+    }
+    document.addEventListener("visibilitychange", update);
+    update();
+  }
 
   // Gallery lightbox. Without JS (or <dialog>), each thumbnail simply links to the large image.
   function initLightbox() {

@@ -71,7 +71,7 @@ body {
   transition: background-color 0.2s, color 0.2s;
 }
 
-.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 56px); }
+.container { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 56px); }
 .prose { max-width: 70ch; }
 
 a { color: var(--accent); text-decoration: none; }
@@ -231,14 +231,10 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 .hero::before {
   content: "";
   position: absolute;
-  inset: -20% -10% auto auto;
-  width: 70vw;
-  height: 70vw;
-  max-width: 900px;
-  max-height: 900px;
+  inset: 0;
   background:
-    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 18%, transparent), transparent),
-    radial-gradient(closest-side at 30% 70%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent);
+    radial-gradient(ellipse 42% 55% at 72% 38%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 34% 45% at 62% 78%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 70%);
   z-index: -2;
 }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
@@ -341,6 +337,15 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 .timeline .meta { margin: 0 0 4px; }
 .timeline h3 .org { font-weight: 400; color: var(--muted); }
 .timeline p { margin: 6px 0 0; }
+.tl-title { font-size: 1.2rem; margin: 0; padding: 0; border: 0; }
+.tl-title .org { font-weight: 400; color: var(--muted); }
+
+/* Wide screens: the timeline runs left to right, one column per role. */
+@media (min-width: 1100px) {
+  .timeline { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 28px; }
+  .timeline::before { left: 0; right: 0; top: 7px; bottom: auto; width: auto; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2), transparent); }
+  .timeline > li, .timeline > li:last-child { padding: 40px 0 0; }
+}
 
 /* Inner pages */
 .page-hero {
@@ -352,13 +357,10 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 .page-hero::before {
   content: "";
   position: absolute;
-  right: -10%;
-  top: -60%;
-  width: 60vw;
-  height: 60vw;
-  max-width: 760px;
-  max-height: 760px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
+  inset: 0;
+  background:
+    radial-gradient(ellipse 45% 120% at 88% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 30% 90% at 70% 10%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent 70%);
   z-index: -1;
 }
 .page-hero h1 { margin: 0; }
@@ -468,6 +470,10 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 }
 @media (max-width: 480px) {
   .profile { width: 100%; height: auto; aspect-ratio: 13 / 16; }
+}
+@media (min-width: 1600px) {
+  body { font-size: 18px; }
+  .profile { width: 300px; height: 370px; }
 }
 
 /* Page transitions (Chrome, Edge, Safari 18.2+; other browsers just load the page).

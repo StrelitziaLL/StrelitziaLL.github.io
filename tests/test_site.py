@@ -92,9 +92,9 @@ class HomeTests(unittest.TestCase):
 
     def test_todo_chips_present(self):
         t = text(page(self.pub, "/"))
-        for label in ("TODO: photo", "TODO: CV (PDF)", "TODO: other profiles"):
+        for label in ("TODO: photo", "TODO: other profiles"):
             self.assertIn(label, t)
-        for gone in ("TODO: email", "TODO: confirm degree name"):
+        for gone in ("TODO: email", "TODO: confirm degree name", "TODO: CV"):
             self.assertNotIn(gone, t)
 
     def test_degree_from_resume(self):
@@ -112,12 +112,24 @@ class HomeTests(unittest.TestCase):
             t = text(page(self.pub, r))
             self.assertNotRegex(t, r"\(?646\)?[ -]?526|2108|GPA|3\.84", r)
 
-    def test_cv_nav_chip_without_file(self):
-        nav = re.findall(r"<nav[^>]*>(.*?)</nav>", page(self.pub, "/"), re.S)[0]
-        self.assertIn("TODO: CV (PDF)", text(nav))
+    def test_real_cv_linked(self):
+        h = page(self.pub, "/")
+        self.assertTrue(any(a.get("href") == "/cv.pdf" for a in tags(h, "a")))
+        self.assertTrue((self.pub / "cv.pdf").read_bytes().startswith(b"%PDF"))
 
     def test_languages_not_shown(self):
         self.assertNotIn("Chinese", text(page(self.pub, "/")))
+
+
+
+class HomeNoCvTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site(remove=["static/cv.pdf"])
+
+    def test_cv_nav_chip_without_file(self):
+        nav = re.findall(r"<nav[^>]*>(.*?)</nav>", page(self.pub, "/"), re.S)[0]
+        self.assertIn("TODO: CV (PDF)", text(nav))
 
     def test_cv_link_absent_without_file(self):
         self.assertFalse(any(a.get("href", "").endswith("cv.pdf") for a in tags(page(self.pub, "/"), "a")))
@@ -155,7 +167,7 @@ class HideTodosHomeTests(unittest.TestCase):
     def test_no_chips_no_dangling_separators(self):
         h = page(self.pub, "/")
         self.assertEqual(todo_chips(h), [])
-        self.assertEqual(inner_text(h, "p", "links"), "GitHub · lyulinze [at] gmail [dot] com")
+        self.assertEqual(inner_text(h, "p", "links"), "GitHub · lyulinze [at] gmail [dot] com · CV")
         self.assertNotIn("TODO", text(h))
 
 

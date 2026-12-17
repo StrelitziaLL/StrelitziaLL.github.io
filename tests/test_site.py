@@ -310,13 +310,15 @@ class DataPagesTests(unittest.TestCase):
 
     def test_coursework_and_no_grades(self):
         t = text(page(self.pub, "/coursework/"))
-        for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1134", "TODO: course code",
+        for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1134",
                   "Earlier mathematics", "MA-UY 1044", "MA-UY 3014", "MA-UY 4444", "PH-UY 1013",
                   "STS-UY 2144", "Planned (spring 2027)", "MA-UY 4424"):
             self.assertIn(s, t)
         self.assertNotRegex(t, r"\b(GPA|grade:|[ABCDF][+-]?\s*\()")
         self.assertNotRegex(t, r"\s(TR|[AB][+-]?)\s")
         self.assertNotIn("environmental justice and ethics", t)
+        for not_taken in ("Object-Oriented Programming", "Machine Learning", "TODO: course code"):
+            self.assertNotIn(not_taken, t)
 
     def test_teaching(self):
         t = text(page(self.pub, "/teaching/"))

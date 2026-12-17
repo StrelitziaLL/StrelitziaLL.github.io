@@ -36,10 +36,6 @@
   courses:
     - code: "CS-UY 1114"
       title: "Introduction to Programming and Problem Solving"
-    - code: "TODO: course code"
-      title: "Object-Oriented Programming"
-    - code: "TODO: course code"
-      title: "Machine Learning"
 
 - group: "Physics and chemistry"
   courses:

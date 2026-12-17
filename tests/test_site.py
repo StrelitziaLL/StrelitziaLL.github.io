@@ -323,6 +323,12 @@ class DataPagesTests(unittest.TestCase):
         for not_taken in ("Object-Oriented Programming", "Machine Learning", "TODO: course code"):
             self.assertNotIn(not_taken, t)
 
+    def test_pde_notes_linked(self):
+        h = page(self.pub, "/coursework/")
+        self.assertIn("notes/ma-uy-4414-pde-lecture-notes.pdf", [a.get("href", "").lstrip("/") for a in tags(h, "a")])
+        self.assertTrue((self.pub / "notes" / "ma-uy-4414-pde-lecture-notes.pdf").is_file())
+        self.assertIn("feel free to use them for reference", text(h).lower())
+
     def test_teaching(self):
         t = text(page(self.pub, "/teaching/"))
         for s in ("Teaching & Work", "Peer Tutor", "Knack", "Spring 2027", "TOEFL", "ZhiLu",

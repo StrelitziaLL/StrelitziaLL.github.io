@@ -20,6 +20,9 @@
     - code: "MA-UY 4414"
       title: "Applied Partial Differential Equations"
       note: "Taught by Prof. Lai-Sang Young; text: Strauss"
+      notes:
+        - label: "Lecture notes"
+          file: "notes/ma-uy-4414-pde-lecture-notes.pdf"
     - code: "MA-UY 4444"
       title: "Mathematical Modeling"
       note: "Scaling, dimensional analysis, maps, ODEs"

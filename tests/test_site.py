@@ -317,15 +317,16 @@ class DataPagesTests(unittest.TestCase):
 
     def test_coursework_and_no_grades(self):
         t = text(page(self.pub, "/coursework/"))
-        for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1134",
+        for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1114",
                   "Earlier mathematics", "MA-UY 1044", "MA-UY 3014", "MA-UY 4444", "PH-UY 1013",
-                  "STS-UY 2144", "Planned (spring 2027)", "MA-UY 4424",
+                  "STS-UY 2144",
                   "Advanced Seminar: Technology and Environmental Justice"):
             self.assertIn(s, t)
         self.assertNotRegex(t, r"\b(GPA|grade:|[ABCDF][+-]?\s*\()")
         self.assertNotRegex(t, r"\s(TR|[AB][+-]?)\s")
         self.assertNotIn("environmental justice and ethics", t)
-        for not_taken in ("Object-Oriented Programming", "Machine Learning", "TODO: course code"):
+        for not_taken in ("Object-Oriented Programming", "Machine Learning", "TODO: course code",
+                          "Planned", "Numerical Analysis", "CS-UY 1134"):
             self.assertNotIn(not_taken, t)
 
     def test_pde_notes_linked(self):
@@ -349,7 +350,7 @@ class DataPagesTests(unittest.TestCase):
 
     def test_coursework_cards(self):
         h = page(self.pub, "/coursework/")
-        self.assertEqual(len(re.findall(r'<section class="?card', h)), 6)
+        self.assertEqual(len(re.findall(r'<section class="?card', h)), 5)
 
     def test_teaching_timeline(self):
         h = page(self.pub, "/teaching/")
@@ -450,7 +451,7 @@ class HideTodosDataTests(unittest.TestCase):
     def test_todo_only_groups_hidden(self):
         t = text(page(self.pub, "/coursework/"))
         self.assertIn("Linear Algebra", t)
-        self.assertIn("Planned (spring 2027)", t)
+        self.assertIn("Other courses", t)
         self.assertNotIn("TODO", t)
 
     def test_no_todo_text_on_data_pages(self):

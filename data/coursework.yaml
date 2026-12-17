@@ -78,14 +78,3 @@
       title: "Introduction to Microeconomics"
     - code: "ECON-UA 1"
       title: "Introduction to Macroeconomics"
-
-- group: "Planned (spring 2027)"
-  courses:
-    - code: "MA-UY 4424"
-      title: "Numerical Analysis"
-    - code: "MA-UY 4434"
-      title: "Applied Complex Variables"
-    - code: "MA-UY 3204"
-      title: "Linear and Nonlinear Optimization"
-    - code: "CS-UY 1134"
-      title: "Data Structures and Algorithms"

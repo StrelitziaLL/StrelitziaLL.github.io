@@ -8,31 +8,30 @@
 #   tags:        list of short tags
 #   links:       list of {label, url}; url may be "TODO: link"
 
-- title: "Counter-Mapping Environmental Justice: The East River Park Flood Wall"
-  status: "TODO: status"
-  description: >-
-    A research paper using counter-mapping to examine trade-offs between climate
-    infrastructure and environmental justice, through the case of the East Side
-    Coastal Resiliency (ESCR) project and the East River Park flood wall in
-    Manhattan. The paper combines maps with evidence from public datasets and
-    from community sources.
-  tags: ["environmental justice", "mapping", "public data"]
-  links:
-    - label: "Paper"
-      url: "TODO: link"
-
-- title: "Red Hill Water Contamination: Group Presentation"
+- title: "Village Water-Quality Assessment, Longjiao Village"
   status: "completed"
-  todos: ["confirm status"]
   description: >-
-    A group presentation on the 2021 Red Hill jet fuel leak that contaminated
-    drinking water in Hawaiʻi, covering what happened, why it is an environmental
-    justice issue, and what should be done. I designed and led the final part,
-    "What would you do?", as an interactive audience voting and decision game.
-  tags: ["environmental justice", "presentation design"]
+    Volunteer water-quality analyst with China House, an NGO for global
+    sustainable development, in Longjiao Village, Guiyang, China, in August 2022.
+    I assessed the village's water sources in the field, identified the main
+    contamination points, and recommended low-cost treatment upgrades for local
+    restaurants. My summary article was published by China Global Dialogue.
+  tags: ["water quality", "fieldwork"]
   links:
-    - label: "Slides"
-      url: "TODO: link"
+    - label: "Article"
+      url: "https://chinaglobaldialogue.com/2022/09/19/environment-guiyang/"
+
+- title: "Water Environment Monitoring"
+  status: "completed"
+  description: >-
+    Research collaborator with Nanjing Normal University and Nanjing Forestry
+    University, Nanjing, China, May 2021 – June 2024. I worked with graduate
+    researchers on field investigations of water quality and lake ecology across
+    multiple sites.
+  tags: ["water quality", "lake ecology", "fieldwork"]
+  links:
+    - label: "Publication"
+      url: "https://doi.org/10.1016/j.envres.2023.116898"
 
 - title: "Userscripts"
   status: "maintained"

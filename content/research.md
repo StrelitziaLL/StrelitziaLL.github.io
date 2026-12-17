@@ -4,7 +4,7 @@ title: "Research & Interests"
 interests:
   - "Dynamical systems and chaos"
   - "Mathematical theory of large models / LLMs"
-  - "Partial differential equations and applied analysis"
+  - "Partial differential equations"
 ---
 
 ## Long-term goal

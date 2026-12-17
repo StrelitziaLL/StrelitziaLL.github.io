@@ -285,14 +285,18 @@ class DataPagesTests(unittest.TestCase):
 
     def test_projects_all_present_in_order(self):
         t = text(page(self.pub, "/projects/"))
-        idx = [t.index(s) for s in ("Counter-Mapping Environmental Justice", "Red Hill Water Contamination",
+        idx = [t.index(s) for s in ("Village Water-Quality Assessment", "Water Environment Monitoring",
                                     "Userscripts")]
         self.assertEqual(idx, sorted(idx))
-        self.assertIn("trade-offs between climate", t)
-        self.assertNotIn("Arknights", t)
-        self.assertIn("TODO: status", t)
-        self.assertIn("TODO: link", t)
-        self.assertIn("TODO: Lean or Python projects", t)
+        self.assertIn("Longjiao Village", t)
+        self.assertIn("lake ecology", t)
+        for gone in ("Counter-Mapping", "Red Hill", "Arknights", "TODO", "Other code", "Lean"):
+            self.assertNotIn(gone, t)
+
+    def test_water_project_links(self):
+        hrefs = {a.get("href") for a in tags(page(self.pub, "/projects/"), "a")}
+        self.assertIn("https://chinaglobaldialogue.com/2022/09/19/environment-guiyang/", hrefs)
+        self.assertIn("https://doi.org/10.1016/j.envres.2023.116898", hrefs)
 
     def test_userscripts_link(self):
         self.assertTrue(any(a.get("href") == "https://github.com/StrelitziaLL/userscripts"
@@ -300,7 +304,8 @@ class DataPagesTests(unittest.TestCase):
 
     def test_no_project_list_on_home(self):
         t = text(page(self.pub, "/"))
-        for s in ("Selected projects", "All projects", "Counter-Mapping", "Red Hill", "Userscripts", "Arknights"):
+        for s in ("Selected projects", "All projects", "Village Water-Quality", "Water Environment Monitoring",
+                  "Userscripts", "Arknights"):
             self.assertNotIn(s, t)
 
     def test_coursework_and_no_grades(self):
@@ -412,7 +417,7 @@ class MathTests(unittest.TestCase):
         cards = re.findall(r'<li class="?card"?>(.*?)</li>', h, re.S)
         self.assertEqual([text(c).strip() for c in cards],
                          ["Dynamical systems and chaos", "Mathematical theory of large models / LLMs",
-                          "Partial differential equations and applied analysis"])
+                          "Partial differential equations"])
         t = text(re.search(r"<article[^>]*>(.*?)</article>", h, re.S).group(1))
         self.assertLess(t.index("Long-term goal"), t.index("Dynamical systems and chaos"))
         self.assertLess(t.index("Dynamical systems and chaos"), t.index("Current self-study"))

@@ -674,14 +674,14 @@ class RealProfilePhotoTests(unittest.TestCase):
     def setUpClass(cls):
         cls.pub = build_site()
 
-    def test_profile_shown_cropped_and_not_upscaled(self):
+    def test_profile_shown_whole_and_not_upscaled(self):
         imgs = [t for t in tags(page(self.pub, "/"), "img") if "profile" in t.get("class", "")]
         self.assertEqual(len(imgs), 1)
         self.assertEqual(imgs[0].get("alt"), "Linze Lyu")
         w, h = webp_size((self.pub / imgs[0]["src"].lstrip("/")).read_bytes())
-        self.assertLessEqual(w, 520)
-        self.assertLessEqual(w, 295)  # the source photo is 295 px wide
-        self.assertAlmostEqual(w / h, 13 / 16, delta=0.01)
+        self.assertEqual((w, h), (295, 413))  # the whole source photo: not cropped, not stretched
+        self.assertEqual(imgs[0].get("width"), "260")
+        self.assertEqual(imgs[0].get("height"), str(round(260 * 413 / 295)))
         self.assertNotIn("TODO: photo", text(page(self.pub, "/")))
 
     def test_original_photo_not_published(self):

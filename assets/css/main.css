@@ -280,8 +280,8 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 /* Home: about */
 .about { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(32px, 6vw, 96px); align-items: start; }
 .about .prose p:first-child { font-size: 1.18em; }
-.profile { display: block; width: 260px; height: 320px; object-fit: cover; border-radius: 20px; box-shadow: var(--shadow); }
-.profile-todo { display: flex; align-items: center; justify-content: center; text-align: center; border: 1px dashed var(--rule); background: var(--card); }
+.profile { display: block; width: 260px; height: auto; border-radius: 20px; box-shadow: var(--shadow); }
+.profile-todo { height: 320px; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px dashed var(--rule); background: var(--card); }
 
 /* Cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; list-style: none; padding: 0; margin: 0; }
@@ -539,11 +539,13 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
   .course-groups, .project-cards { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
-  .profile { width: 100%; height: auto; aspect-ratio: 13 / 16; }
+  .profile { width: min(100%, 300px); }
+  .profile-todo { width: 100%; height: auto; aspect-ratio: 13 / 16; }
 }
 @media (min-width: 1600px) {
   body { font-size: 18px; }
-  .profile { width: 300px; height: 370px; }
+  .profile { width: 300px; }
+  .profile-todo { height: 370px; }
 }
 
 /* Page transitions (Chrome, Edge, Safari 18.2+; other browsers just load the page).

@@ -58,7 +58,8 @@ correctly, math is typeset, photos lose their metadata, nothing private leaks. R
 - Bio: `content/_index.md` (the text under the `---` block).
 - Tagline, GitHub link: `hugo.toml` → `[params]`.
 - Degree line: `content/_index.md` → `affiliation`. Delete the `degreeTodo` line once confirmed.
-- Profile photo: save it as `assets/images/profile.jpg`. It is cropped to a 13:16 portrait automatically.
+- Profile photo: save it as `assets/images/profile.jpg`. It is shown whole (not cropped). For the sharpest
+  result use a photo at least 640 px wide; a larger one is scaled down to that automatically.
 - Research interests: `content/research.md` → the `interests` list at the top. They appear as cards on the
   Research page (where `{{< interests >}}` sits in the text) and on the home page.
 - Other page text (Research, Projects intro, Photography intro): the Markdown files in `content/`. On text pages,

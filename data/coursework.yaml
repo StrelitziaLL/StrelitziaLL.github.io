@@ -1,7 +1,13 @@
 # Coursework groups, in page order. No grades, ever.
 #
 # Each group:  group (heading), courses (list), todo (optional TODO note).
-# Each course: code (or "TODO: course code"), title, note (optional), notes (optional).
+# Each course: code (or "TODO: course code"), title, note (optional), notes (optional),
+#              credits, description and source (optional; see below).
+#
+# description: the official course description (from https://bulletins.nyu.edu/). A course with one
+#   can be clicked to show it, with its credits and a link to the Bulletin entry. The link goes to the
+#   Bulletin search for the course code; set source to a different address when the code is not a
+#   single course (e.g. "CM-UY 1003, 1001"). Leave a blank line inside description to start a new paragraph.
 #
 # notes: your own notes for that course, shown as links under it. Each one has a label and either
 #   file: a path inside static/ (put the PDF in static/notes/), or
@@ -17,64 +23,222 @@
   courses:
     - code: "MA-UY 4614"
       title: "Applied Analysis"
+      credits: "4"
+      description: |-
+        Limits of real and complex sequences and series; topology of metric spaces; continuity and
+        differentiability of functions; definition, properties, and approximations of Riemann integrals;
+        convergence of sequences and series of functions; Fourier series and other orthogonal systems of
+        functions, approximations theorems.
     - code: "MA-UY 4414"
       title: "Applied Partial Differential Equations"
       note: "Taught by Prof. Lai-Sang Young; text: Strauss"
       notes:
         - label: "Lecture notes"
           file: "notes/ma-uy-4414-pde-lecture-notes.pdf"
+      credits: "4"
+      description: |-
+        This course gives an overview of PDEs that occur commonly in the physical sciences with applications
+        in heat flow, wave propagation, and fluid flow. Analytical as well as some numerical solution
+        techniques will be covered, with a focus on applications rather than analysis.
     - code: "MA-UY 4444"
       title: "Mathematical Modeling"
       note: "Scaling, dimensional analysis, maps, ODEs"
+      credits: "4"
+      description: |-
+        Formulation and analysis of mathematical models. Mathematical tools include dimensional analysis,
+        optimization, simulation, probability, and elementary differential equations. Applications to
+        biology, sports, economics, and other areas of science. The necessary mathematical and scientific
+        background will be developed as needed. Students participate in formulating models as well as in
+        analyzing them.
 
 - group: "Earlier mathematics"
   courses:
     - code: "MA-UY 1024"
       title: "Calculus I for Engineers"
+      credits: "4"
+      description: |-
+        This course covers: Library of Functions, functions of one variable. Limits, derivatives of
+        functions defined by graphs, tables and formulas, differentiation rules for power, polynomial,
+        exponential and logarithmic functions, derivatives of trigonometric functions, the product and
+        quotient rules, the chain rule, applications of the chain rule, maxima and minima, optimization. The
+        definite integral, the Fundamental Theorem of Calculus and interpretations, theorems about definite
+        integrals, anti-derivatives.
     - code: "MA-UY 1124"
       title: "Calculus II for Engineers"
+      credits: "4"
+      description: |-
+        This course covers techniques of integration, introduction to ordinary differential equations,
+        improper integrals, numerical methods of integration, applications of integration, sequences,
+        series, power series, approximations of functions via Taylor polynomials, Taylor series, functions
+        of two variables, graphs of functions of two variables, contour diagrams, linear functions,
+        functions of three variables.
     - code: "MA-UY 2114"
       title: "Calculus III: Multi-Dimensional Calculus"
+      credits: "4"
+      description: |-
+        Vectors in the plane and space. Partial derivatives with applications, especially Lagrange
+        multipliers. Double and triple integrals. Spherical and cylindrical coordinates. Surface and line
+        integrals. Divergence, gradient, and curl. Theorems of Gauss and Stokes.
     - code: "MA-UY 1044"
       title: "Linear Algebra"
+      credits: "4"
+      description: |-
+        Systems of linear equations, Gaussian elimination, matrices, determinants, Cramer's rule. Vectors,
+        vector spaces, basis and dimension, linear transformations. Eigenvalues, eigenvectors, and quadratic
+        forms.
     - code: "MA-UY 2314"
       title: "Discrete Mathematics"
+      credits: "4"
+      description: |-
+        Logic, proofs, set theory, functions, relations, asymptotic notation, recurrences, modeling
+        computation, graph theory.
     - code: "MA-UY 3014"
       title: "Probability"
+      credits: "4"
+      description: |-
+        An introduction to the mathematical treatment of random phenomena occurring in the natural,
+        physical, and social sciences. Axioms of mathematical probability, combinatorial analysis, binomial
+        distribution, Poisson and normal approximation, random variables and probability distributions,
+        generating functions, the Central Limit Theorem and Laws of Large Numbers, Markov Chains, and basic
+        stochastic processes.
     - code: "MA-UY 4204"
       title: "Ordinary Differential Equations"
+      credits: "4"
+      description: |-
+        A first course in ordinary differential equations, including analytical solution methods, elementary
+        numerical methods, and modeling. Topics to be covered include: first-order equations including
+        integrating factors; second-order equations including variation of parameters; series solutions;
+        elementary numerical methods including Euler's methods, Runge-Kutta methods, and error analysis;
+        Laplace transforms; systems of linear equations; boundary-value problems.
 
 - group: "Computer Science (minor)"
   courses:
     - code: "CS-UY 1114"
       title: "Introduction to Programming and Problem Solving"
+      credits: "4"
+      description: |-
+        This course introduces problem solving and computer programming and is for undergraduate Computer
+        Science and Computer Engineering majors who have limited prior experience in programming in any
+        language. The course covers fundamentals of computer programming and its underlying principles using
+        the Python programming language. Concepts and methods introduced in the course are illustrated by
+        examples from various disciplines.
 
 - group: "Physics and chemistry"
   courses:
     - code: "PH-UY 1013"
       title: "Mechanics"
+      credits: "3"
+      description: |-
+        This course is the first of a three-semester lecture sequence in general physics for science and
+        engineering students. Motion of particles and systems of particles. One-dimensional motion. Vectors
+        and two-dimensional motions. Forces and acceleration. Conservation of energy and momentum.
+        Rotations. The free and driven harmonic oscillator. Gravitation.
     - code: "PH-UY 2023"
       title: "Electricity, Magnetism and Fluids"
+      credits: "3"
+      description: |-
+        This is the second course of a three-semester lecture sequence in general physics for science and
+        engineering students. Fluids at rest and in motion. An introduction to electric and magnetic forces
+        and fields. Electric charge density. Electric fields from simple charge distributions. Electric
+        potential. Capacitance. Magnetic forces. Magnetic field from a current loop. Inductance. Magnetism
+        in matter. Current and resistance.
     - code: "PH-UY 2033"
       title: "Waves, Optics and Thermodynamics"
+      credits: "3"
+      description: |-
+        This is the third course of a three-semester lecture sequence in general physics for science and
+        engineering students. Water, sound and electromagnetic waves. Reflection, scattering and absorption.
+        Standing waves and spectra. Superposition, diffraction and beats. Geometrical optics. Introduction
+        to thermodynamics; temperature, heat, and entropy.
     - code: "PH-UY 2121"
       title: "General Physics Laboratory I"
+      credits: "1"
+      description: |-
+        An introductory level experimental course. Fundamental laboratory experiments in classical mechanics
+        and electrostatics. Stresses basic experimental techniques, error analysis, and written presentation
+        of experiment results. Experiments require progressively more detailed and sophisticated analysis.
+        This laboratory class meets for three hours on alternate weeks.
     - code: "CM-UY 1003, 1001"
       title: "General Chemistry for Engineers"
       note: "Lecture and laboratory"
+      credits: "3 + 1"
+      description: |-
+        This is a one-semester introductory lecture course in general chemistry. It covers chemical
+        equations, stoichiometry, thermodynamics, gases, atomic and molecular structure, periodic table,
+        chemical bonding, states of matter, chemical equilibrium, organic, inorganic and polymeric materials
+        and electrochemistry. It is a foundation course for most engineering and science majors.
+      source: "https://bulletins.nyu.edu/search/?P=CM-UY+1003"
 
 - group: "Other courses"
   courses:
     - code: "DS-UA 111"
       title: "Principles of Data Science"
+      credits: "4"
+      description: |-
+        Principles of Data Science I is the first course in a two-part sequence that introduces foundational
+        concepts in data science, with a focus on statistical principles. In this course, students will
+        develop programming skills in Python. Building on these programming skills, students will learn the
+        process of both drawing conclusions from data and making predictions. Students will also explore
+        related ethical, legal, and privacy issues. This course lays the groundwork for the next course of
+        the sequence.
     - code: "STS-UY 2144"
       title: "Ethics and Technology"
+      credits: "4"
+      description: |-
+        Ethical expertise is integral to the careers and responsibilities of engineering and technology
+        management professionals, from long-standing issues around professional responsibilities to society
+        and more recent controversies such as “techlash” concerns about bias, equity, and surveillance. This
+        survey course introduces undergraduate students to some of the most relevant ethical issues in
+        engineering and the technology industry today. Students will begin by exploring basic ethical
+        approaches from a variety of philosophical traditions and how these principles have historically
+        been integrated into engineering professions. Then, students will study a variety of topics of high
+        importance to engineers today, including ethics in computing, data, and automated systems; medical
+        ethics, past and present; disability ethics and activism; ethical issues related to the environment
+        and climate change; and ethical issues related to race and gender.
     - code: "STS-UY 4504"
       title: "Advanced Seminar: Technology and Environmental Justice"
       note: "Fall 2026"
+      credits: "4"
+      description: |-
+        The Advanced Seminar is a writing- and research-intensive course that will explore in-depth a topic
+        in Technology, Culture, and Society, requiring practice of both writing and research skills. Topics
+        vary by section.
     - code: "EXPOS-UA 4, 9"
       title: "International Writing Workshop I and II"
+      credits: "4 + 4"
+      description: |-
+        International Writing Workshop I: The first of two courses for students for whom English is a second
+        language. The CORE Requirement for NYU undergraduates is fulfilled with this course and
+        International Writing Workshop II. Provides instruction in critical reading, textual analysis,
+        exploration of experience, the development of ideas, and revision. Stresses the importance of
+        inquiry and reflection in the use of texts and experience as evidence for essays. Reading and
+        writing assignments lead to essays in which students analyze and raise questions about written texts
+        and experience, and reflect upon text, experience, and idea in a collaborative learning environment.
+        Discusses appropriate conventions in English grammar and style as part of instructor feedback.
+
+        International Writing Workshop II: The second of two courses for students for whom English is a
+        second language. The CORE requirement for NYU undergraduates is fulfilled with this course and
+        International Writing Workshop 1. Provides advanced instruction in analyzing and interpreting
+        written texts from a variety of academic disciplines, the use of written texts as evidence, the
+        development of ideas, and the writing of argumentative essays through a process of inquiry and
+        reflection. Stresses analysis, revision, inquiry, and collaborative learning. Discusses appropriate
+        conventions in English grammar and style as part of instructor feedback.
+      source: "https://bulletins.nyu.edu/search/?P=EXPOS-UA+4"
     - code: "ECON-UA 2"
       title: "Introduction to Microeconomics"
+      credits: "4"
+      description: |-
+        Focuses on individual economic decision-makers—households, business firms, and government
+        agencies—and how they are both linked together and shape our economic life. Explores the different
+        environments in which businesses sell their products, hire workers, and raise funds to expand their
+        operations; the economic effects of trade between nations; and the effects of various government
+        policies, such as minimum-wage legislation, rent controls, antitrust laws, and more.
     - code: "ECON-UA 1"
       title: "Introduction to Macroeconomics"
+      credits: "4"
+      description: |-
+        Begins with the meaning and measurement of important macroeconomic data (on unemployment, inflation,
+        and production), then turns to the behavior of the overall economy. Topics include long-run economic
+        growth and the standard of living; the causes and consequences of economic booms and recessions; the
+        banking system and the Federal Reserve; the stock and bond markets; and the role of government
+        policy.

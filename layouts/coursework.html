@@ -16,10 +16,23 @@
       {{- with $g.courses }}
       <ul class="courses">
         {{- range . }}
+        {{- $c := . }}
+        {{- $head := partial "course-head.html" . }}
         <li>
-          {{- with .code }}{{ with partial "value.html" . }}<span class="code">{{ . }}</span> {{ end }}{{ end -}}
-          {{ .title }}
-          {{- with .note }} <span class="note">— {{ . }}</span>{{ end -}}
+          {{- with .description }}
+          <details class="course">
+            <summary>{{ $head }}<span class="course-toggle" aria-hidden="true"></span></summary>
+            <div class="course-detail">
+              {{- range split (strings.TrimSpace .) "\n\n" }}
+              <p>{{ . }}</p>
+              {{- end }}
+              {{- $src := $c.source | default (printf "https://bulletins.nyu.edu/search/?P=%s" (urlquery $c.code)) }}
+              <p class="course-source">{{ with $c.credits }}{{ . }} credits · {{ end }}Description from the <a href="{{ $src }}">NYU Bulletin</a></p>
+            </div>
+          </details>
+          {{- else }}
+          {{ $head }}
+          {{- end }}
           {{- with .notes }}{{ partial "course-notes.html" . }}{{ end -}}
         </li>
         {{- end }}

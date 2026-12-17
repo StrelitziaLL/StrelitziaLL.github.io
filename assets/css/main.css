@@ -426,6 +426,27 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 .courses li:first-child { border-top: 0; padding-top: 0; }
 .code { display: block; font-family: var(--sans); font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); }
 .note { display: block; color: var(--muted); font-size: 0.9em; }
+/* A course with a description: click the row to show it. */
+.course summary { display: block; position: relative; padding-right: 28px; cursor: pointer; list-style: none; border-radius: 6px; }
+.course summary::-webkit-details-marker { display: none; }
+.course summary:hover .course-title { color: var(--accent); }
+.course-title { transition: color 0.2s; }
+.course-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.25s var(--ease), border-color 0.2s;
+}
+.course summary:hover .course-toggle { border-color: var(--accent); }
+.course[open] .course-toggle { transform: translateY(-30%) rotate(-135deg); }
+.course-detail { margin: 8px 0 4px; font-size: 0.93em; color: var(--muted); }
+.course-detail p { margin: 0 0 8px; }
+.course-source { font-size: 0.9em; }
 .notes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .notes-link {
   display: inline-flex;

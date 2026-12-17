@@ -316,7 +316,9 @@ class DataPagesTests(unittest.TestCase):
             self.assertNotIn(s, t)
 
     def test_coursework_and_no_grades(self):
-        t = text(page(self.pub, "/coursework/"))
+        h = page(self.pub, "/coursework/")
+        # Official descriptions are quoted text ("A first course ..."); check the rest of the page.
+        t = text(re.sub(r'<div class="?course-detail"?>.*?</div>', "", h, flags=re.S))
         for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1114",
                   "Earlier mathematics", "MA-UY 1044", "MA-UY 3014", "MA-UY 4444", "PH-UY 1013",
                   "STS-UY 2144",
@@ -334,6 +336,16 @@ class DataPagesTests(unittest.TestCase):
         self.assertIn("notes/ma-uy-4414-pde-lecture-notes.pdf", [a.get("href", "").lstrip("/") for a in tags(h, "a")])
         self.assertTrue((self.pub / "notes" / "ma-uy-4414-pde-lecture-notes.pdf").is_file())
         self.assertIn("feel free to use them for reference", text(h).lower())
+
+    def test_course_descriptions(self):
+        h = page(self.pub, "/coursework/")
+        self.assertEqual(len(re.findall(r"<details", h)), 22)  # every course
+        details = " ".join(re.findall(r'<div class="?course-detail"?>.*?</div>', h, re.S))
+        for s in ("Fourier series and other orthogonal systems", "4 credits", "3 + 1 credits", "NYU Bulletin"):
+            self.assertIn(s, text(details))
+        # Prerequisite and enrollment notes are left on the Bulletin.
+        for s in ("Prerequisite", "Restricted to", "Not open to", "grade", "ABET", "Albert"):
+            self.assertNotIn(s, text(details))
 
     def test_teaching(self):
         t = text(page(self.pub, "/teaching/"))
@@ -433,6 +445,61 @@ class CourseNotesTests(unittest.TestCase):
         with self.assertRaises(AssertionError) as cm:
             build_site(extra_files={"data/coursework.yaml": NOTES_YAML})
         self.assertIn("notes/pde-notes.pdf", str(cm.exception))
+
+
+DESC_YAML = """\
+- group: "Described"
+  courses:
+    - code: "MA-UY 4414"
+      title: "Applied PDE"
+      description: |-
+        First paragraph about PDEs.
+
+        Second paragraph.
+      notes:
+        - label: "Lecture notes"
+          url: "https://example.org/notes"
+    - code: "MA-UY 1044"
+      title: "Linear Algebra"
+      description: "Vectors and matrices."
+      source: "https://example.org/la"
+    - code: "MA-UY 2314"
+      title: "Discrete Mathematics"
+"""
+
+
+class CourseDescriptionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = page(build_site(extra_files={"data/coursework.yaml": DESC_YAML}), "/coursework/")
+
+    def _li(self, title):
+        return re.search(r"<li>(?:(?!</li>).)*?" + title + r".*?</li>", self.html, re.S).group(0)
+
+    def test_description_is_expandable(self):
+        li = self._li("Applied PDE")
+        d = re.search(r"<details[^>]*>(.*?)</details>", li, re.S).group(1)
+        summary = re.search(r"<summary>(.*?)</summary>", d, re.S).group(1)
+        self.assertIn("MA-UY 4414", text(summary))
+        self.assertIn("Applied PDE", text(summary))
+        self.assertEqual(len(tags(d, "p")), 3)  # two paragraphs + source line
+        self.assertIn("Second paragraph.", text(d))
+
+    def test_default_source_is_bulletin_search(self):
+        li = self._li("Applied PDE")
+        self.assertIn("https://bulletins.nyu.edu/search/?P=MA-UY+4414", [a.get("href") for a in tags(li, "a")])
+        self.assertIn("NYU Bulletin", text(li))
+
+    def test_custom_source(self):
+        self.assertIn("https://example.org/la", [a.get("href") for a in tags(self._li("Linear Algebra"), "a")])
+
+    def test_notes_stay_visible_outside_details(self):
+        li = self._li("Applied PDE")
+        after = li[li.index("</details>"):]
+        self.assertIn("https://example.org/notes", after)
+
+    def test_course_without_description_not_expandable(self):
+        self.assertNotIn("<details", self._li("Discrete Mathematics"))
 
 
 class NoNotesTests(unittest.TestCase):

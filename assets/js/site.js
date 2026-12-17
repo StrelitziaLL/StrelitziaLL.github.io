@@ -66,6 +66,19 @@
 
   var still = reduceMotion && reduceMotion.matches;
 
+  // Printing: show every course description, then put the page back as it was.
+  var printOpened = [];
+  window.addEventListener("beforeprint", function () {
+    printOpened = Array.prototype.filter.call(document.querySelectorAll("details:not([open])"), function (d) {
+      d.open = true;
+      return true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    printOpened.forEach(function (d) { d.open = false; });
+    printOpened = [];
+  });
+
   // Header: a thin rule once the page has scrolled.
   function onScroll() { root.classList.toggle("scrolled", window.scrollY > 8); }
   window.addEventListener("scroll", onScroll, { passive: true });

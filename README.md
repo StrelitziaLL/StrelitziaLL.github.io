@@ -123,6 +123,20 @@ In `data/coursework.yaml`, under the right group:
       note: "optional note"
 ```
 
+To show the official description when the course is clicked, add `credits` and `description`, copied
+from the course's entry on the [NYU Bulletin](https://bulletins.nyu.edu/) (search for the course code):
+
+```yaml
+    - code: "XX-UY 0000"
+      title: "Course title"
+      credits: "4"
+      description: |-
+        The description, without the prerequisites and enrollment notes that follow it.
+```
+
+The course then gets a "Description from the NYU Bulletin" link to that entry. For an entry covering two codes,
+like `"CM-UY 1003, 1001"`, also add `source:` with the Bulletin address of the main one.
+
 ### Attach your notes to a course
 
 1. Put the file in `static/notes/`, named after the course, e.g. `static/notes/ma-uy-4414-lecture-notes.pdf`.

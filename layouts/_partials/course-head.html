@@ -1,0 +1,4 @@
+{{- /* A course's code, title and short note, as shown in the Coursework list. */ -}}
+{{- with .code }}{{ with partial "value.html" . }}<span class="code">{{ . }}</span> {{ end }}{{ end -}}
+<span class="course-title">{{ .title }}</span>
+{{- with .note }} <span class="note">— {{ . }}</span>{{ end -}}

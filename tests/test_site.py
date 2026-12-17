@@ -44,6 +44,16 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(len(toggles), 1)
         self.assertIn("hidden", toggles[0])
 
+    def test_theme_follows_browser(self):
+        h = page(self.pub, "/")
+        head = re.search(r"<script>(.*?)</script>", h, re.S).group(1)
+        self.assertIn("prefers-color-scheme: dark", head)
+        self.assertNotIn("localStorage.getItem", head)  # no choice kept across visits
+        self.assertIn('localStorage.removeItem("theme")', head)
+        js = next((self.pub / "js").glob("*.js")).read_text(encoding="utf-8")
+        self.assertIn("sessionStorage", js)
+        self.assertNotIn("localStorage.setItem", js)
+
     def test_browser_bar_color_matches_theme(self):
         metas = [m for m in tags(page(self.pub, "/"), "meta") if m.get("name") == "theme-color"]
         self.assertEqual(len(metas), 1)

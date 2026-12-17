@@ -2,8 +2,9 @@
 (function () {
   var root = document.documentElement;
 
-  // Light/dark theme. A click is remembered in localStorage; until then the site follows
-  // the browser's own light/dark setting (Chrome's Appearance setting or the system's), live.
+  // Light/dark theme: follows the browser's own light/dark setting (Chrome's Appearance setting
+  // or the system's), live. The button switches it for this tab only (sessionStorage), and a
+  // change of the browser's setting ends that override.
   var toggle = document.querySelector(".theme-toggle");
   var bar = document.querySelector('meta[name="theme-color"]');
   var systemDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
@@ -41,15 +42,14 @@
     toggle.hidden = false;
     toggle.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      try { localStorage.setItem("theme", next); } catch (e) { /* private mode */ }
+      try { sessionStorage.setItem("theme", next); } catch (e) { /* private mode */ }
       setTheme(next);
     });
   }
   if (systemDark && systemDark.addEventListener) {
     systemDark.addEventListener("change", function (e) {
-      var saved;
-      try { saved = localStorage.getItem("theme"); } catch (err) { /* private mode */ }
-      if (saved !== "light" && saved !== "dark") setTheme(e.matches ? "dark" : "light");
+      try { sessionStorage.removeItem("theme"); } catch (err) { /* private mode */ }
+      setTheme(e.matches ? "dark" : "light");
     });
   }
 

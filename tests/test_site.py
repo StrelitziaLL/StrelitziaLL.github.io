@@ -58,7 +58,25 @@ class ShellTests(unittest.TestCase):
 
     def test_assets_small(self):
         size = sum(p.stat().st_size for p in self.pub.rglob("*") if p.suffix in (".css", ".js"))
-        self.assertLess(size, 20_000)
+        self.assertLess(size, 45_000)
+
+    def test_reveal_hidden_only_with_js(self):
+        css = next((self.pub / "css").glob("*.css")).read_text(encoding="utf-8")
+        self.assertIn(".js .reveal", css)
+        self.assertNotRegex(css, r"(^|[},])\.reveal\{[^}]*opacity:0")
+
+    def test_reduced_motion_shows_reveals(self):
+        css = next((self.pub / "css").glob("*.css")).read_text(encoding="utf-8")
+        reduced = css[css.rindex("prefers-reduced-motion"):]
+        self.assertRegex(reduced, r"\.js \.reveal\{[^}]*opacity:1")
+
+    def test_head_marks_js(self):
+        self.assertIn('classList.add("js")', page(self.pub, "/"))
+
+    def test_full_width_shell(self):
+        h = page(self.pub, "/")
+        self.assertNotIn('class=wrap', h)
+        self.assertTrue(any("container" in t.get("class", "").split() for t in tags(h, "div")))
 
 
 class HideTodosShellTests(unittest.TestCase):

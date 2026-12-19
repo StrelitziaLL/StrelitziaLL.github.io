@@ -65,7 +65,7 @@ correctly, math is typeset, photos lose their metadata, nothing private leaks. R
 - Other page text (Research, Projects intro, Photography intro): the Markdown files in `content/`. On text pages,
   every `##` heading also appears in the "On this page" sidebar.
 - Interests: `content/interests.md` → the `categories` list. Each entry is a page in `content/` (Photography is
-  `"/photography"`); its card shows that page's title, intro text and first photo. For a new category, add a page
+  `"/photography"`); its card shows that page's title and intro text. For a new category, add a page
   (for example `content/anime.md` with `title`, `url: "/interests/anime/"` and `parent: "/interests"`), then add
   `"/anime"` to the list.
 

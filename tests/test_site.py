@@ -660,11 +660,8 @@ class GalleryTests(unittest.TestCase):
         self.assertTrue(any(a.get("href", "").endswith(".webp") for a in tags(h, "a")))
         self.assertIn("TODO: alt text", text(h))
 
-    def test_interests_cover_photo(self):
-        imgs = tags(page(self.pub, "/interests/"), "img")
-        self.assertEqual(len(imgs), 1)
-        self.assertTrue(imgs[0]["src"].endswith(".webp"))
-        self.assertEqual(imgs[0].get("loading"), "lazy")
+    def test_interests_cards_have_no_photo(self):
+        self.assertEqual(tags(page(self.pub, "/interests/"), "img"), [])
 
     def test_profile_photo_processed(self):
         imgs = [t for t in tags(page(self.pub, "/"), "img") if "profile" in t.get("class", "")]

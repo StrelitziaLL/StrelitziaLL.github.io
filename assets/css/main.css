@@ -390,11 +390,10 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 .back-link { color: inherit; }
 .back-link:hover { text-decoration: none; opacity: 0.8; }
 
-/* Interests: one card per category, with a cover photo when the category has photos. */
-.category-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
-.category-cards .card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.category-cover { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--chip); }
-.category-body { padding: 26px 26px 24px; }
+/* Interests: one plain card per category (title and intro text). */
+.category-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.category-body h2 { font-size: 1.4rem; margin: 0 0 10px; }
+.category-body p { margin: 0; color: var(--muted); }
 .category-body h2 { font-size: 1.4rem; margin: 0 0 10px; }
 .category-body p { margin: 0; color: var(--muted); }
 .page-hero {

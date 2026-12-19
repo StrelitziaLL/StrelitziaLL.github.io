@@ -1,10 +1,12 @@
-{{- /* Teaching and work roles as a vertical timeline.
+{{- /* Teaching and work roles as a timeline. When it scrolls into view the line draws itself
+       (left to right on wide screens, top to bottom otherwise) and each role floats up as the line
+       reaches its dot: --i is the role's place in that sequence (site.js and main.css).
        Context: dict "items" (list from data/teaching.yaml) "level" (heading tag, e.g. "h2" or "h3"). */ -}}
 {{- $level := .level | default "h3" -}}
 {{- with .items }}
 <ol class="timeline">
   {{- range $i, $e := . }}
-  <li class="reveal" style="--d:{{ math.Min $i 4 }}">
+  <li style="--i:{{ $i }}">
     {{- with $e.dates }}
     <p class="meta">{{ . }}</p>
     {{- end }}

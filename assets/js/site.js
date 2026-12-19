@@ -98,15 +98,24 @@
       settle(el);
     });
   }
+  // Timelines: adding .in draws the line through the dots and floats each role up as the line reaches it
+  // (CSS times it). They keep .in: nothing in them has its own motion to give back.
+  var timelines = Array.prototype.slice.call(document.querySelectorAll(".timeline"));
+  function draw(el) { el.classList.add("in"); }
   if (still || !("IntersectionObserver" in window)) {
     reveals.forEach(settle);
+    timelines.forEach(draw);
   } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { io.unobserve(e.target); show(e.target); }
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        if (e.target.classList.contains("timeline")) draw(e.target);
+        else show(e.target);
       });
     }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     reveals.forEach(function (el) { io.observe(el); });
+    timelines.forEach(function (el) { io.observe(el); });
   }
   window.siteReady = true; // reveals are handled: the head script's 3 s fallback can stand down
 

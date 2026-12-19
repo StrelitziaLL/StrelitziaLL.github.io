@@ -140,6 +140,25 @@ class ShellTests(unittest.TestCase):
         for rule in tail:
             self.assertIn("transparent)", rule)
 
+    def test_timeline_draws_line_then_roles(self):
+        # The timeline is revealed as a whole: the line draws through the dots and each role floats up
+        # as the line reaches it, rather than each role fading in with its own piece of line.
+        h = page(self.pub, "/")
+        tl = re.search(r'<ol class="?timeline"?>(.*?)</ol>', h, re.S).group(1)
+        self.assertNotIn("reveal", tl)
+        self.assertEqual(re.findall(r'style="?--i:(\d+)', tl), ["0", "1", "2", "3"])
+        css = self._css()
+        # The line draws by clip-path to an explicit inset(0): "none" cannot be animated to.
+        self.assertRegex(css, r"\.js \.timeline>li::after\{clip-path:inset\(0\)")
+        self.assertIn(".js .timeline:not(.in)>li::after{clip-path:inset(0 0 100% 0)}", css)
+        self.assertIn(".js .timeline:not(.in)>li::after{clip-path:inset(0 100% 0 0)}", css)
+        # Reduced motion and print show the whole timeline at once.
+        for block in (css[css.rindex("prefers-reduced-motion"):], css[css.index("@media print"):]):
+            self.assertRegex(block, r"\.js \.timeline:not\(\.in\)>li::after\{clip-path:inset\(0\)\}")
+            self.assertRegex(block, r"\.js \.timeline:not\(\.in\)>li>\*\{opacity:1")
+        src = (REPO / "assets/js/site.js").read_text(encoding="utf-8")
+        self.assertIn("timelines.forEach(draw)", src)
+
     def test_head_marks_js(self):
         self.assertIn('classList.add("js")', page(self.pub, "/"))
 

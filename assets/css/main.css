@@ -366,7 +366,7 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
    The line draws one segment after another at a steady pace, so it reads as one stroke (left to right on
    wide screens, top to bottom otherwise). As it reaches each dot, the dot pops in and that role floats up.
    --i is the role's place in the list; --tl-step is the time the line takes from one dot to the next. */
-.timeline { --tl-step: 450ms; }
+.timeline { --tl-step: 320ms; }
 .js .timeline > li::after {
   clip-path: inset(0); /* an explicit end state: "none" would make the line jump instead of draw */
   transition: clip-path var(--tl-step) linear calc(var(--i, 0) * var(--tl-step));
@@ -376,7 +376,7 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
   transition-delay: calc(var(--i, 0) * var(--tl-step));
 }
 .js .timeline > li > * {
-  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
   transition-delay: calc(var(--i, 0) * var(--tl-step) + 80ms);
 }
 .js .timeline:not(.in) > li::after { clip-path: inset(0 0 100% 0); }

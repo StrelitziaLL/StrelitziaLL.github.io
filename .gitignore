@@ -10,5 +10,9 @@ Thumbs.db
 # Python
 __pycache__/
 
+# Bangumi anime list: fetched fresh on every publish (scripts/fetch_bangumi.py)
+data/bangumi.json
+assets/bangumi/
+
 # Build-process scratch (never published)
 .superpowers/

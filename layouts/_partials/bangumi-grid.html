@@ -12,9 +12,10 @@
     <div class="poster-cover" aria-hidden="true"></div>
     {{- end }}
     <h3 class="poster-title"><a class="card-link" href="https://bgm.tv/subject/{{ $a.id }}"{{ if findRE `[\p{Hiragana}\p{Katakana}]` $a.name 1 }} lang="ja"{{ end }}>{{ $a.name | default $a.name_cn }}</a></h3>
-    {{- if and $a.name $a.name_cn (ne $a.name_cn $a.name) }}
-    <p class="poster-alt" lang="zh-Hans">{{ $a.name_cn }}</p>
-    {{- end }}
+    {{- /* English title (data/english_titles.toml) under the original one, unless they are the same. */}}
+    {{- with $a.name_en }}{{ if ne (lower .) (lower ($a.name | default $a.name_cn)) }}
+    <p class="poster-alt">{{ . }}</p>
+    {{- end }}{{ end }}
     {{- $facts := slice }}
     {{- if eq $unit "year" }}
       {{- with substr $a.aired 0 4 }}{{ $facts = $facts | append . }}{{ end }}

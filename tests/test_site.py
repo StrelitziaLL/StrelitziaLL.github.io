@@ -839,11 +839,12 @@ def bangumi_json(anime, user="fixture_user", light_novels=(), games=()):
 
 
 FIXTURE_ANIME = [
-    {"id": 400602, "name": "葬送のフリーレン", "name_cn": "葬送的芙莉莲", "aired": "2023-09-29", "eps": 28,
+    {"id": 400602, "name": "葬送のフリーレン", "name_cn": "葬送的芙莉莲", "name_en": "Frieren: Beyond Journey's End",
+     "aired": "2023-09-29", "eps": 28,
      "rating": 10, "watched": "2026-11-02", "cover": "bangumi/400602.jpg"},
-    {"id": 1, "name": "ある映画", "name_cn": "ある映画", "aired": "", "eps": 1,
+    {"id": 1, "name": "ある映画", "name_cn": "ある映画", "name_en": "", "aired": "", "eps": 1,
      "rating": 0, "watched": "2026-03-01", "cover": ""},
-    {"id": 2, "name": "Old Film", "name_cn": "", "aired": "2005-04-01", "eps": 0,
+    {"id": 2, "name": "Old Film", "name_cn": "", "name_en": "old film", "aired": "2005-04-01", "eps": 0,
      "rating": 7, "watched": "2024-08-15", "cover": ""},
 ]
 
@@ -875,8 +876,13 @@ class AnimeTests(unittest.TestCase):
         t = text(self.html)
         self.assertIn("3 watched", t)
         self.assertIn("updated December 19, 2026", t)
-        self.assertIn("葬送的芙莉莲", t)          # Chinese title under the original
-        self.assertEqual(t.count("ある映画"), 1)   # ...but not when it is the same
+        self.assertIn("Frieren: Beyond Journey's End", t)  # English title under the original
+        self.assertNotIn("葬送的芙莉莲", t)                   # ...in place of the Chinese one
+        self.assertEqual(t.count("ある映画"), 1)              # no English title: nothing under it
+        self.assertNotIn("old film", t)                       # same as the original (any case): not repeated
+        alts = re.findall(r'<p class="?poster-alt"?[^>]*>(.*?)</p>', self.html, re.S)
+        self.assertEqual([text(a) for a in alts], ["Frieren: Beyond Journey's End"])
+        self.assertNotIn("zh-Hans", self.html)
         self.assertIn("28 eps · ★ 10", t)
         self.assertIn("1 ep", t)
         self.assertNotIn("1 eps", t)
@@ -946,10 +952,11 @@ class AnimeEmptyStatesTests(unittest.TestCase):
 
 LN_ROUTE = "/interests/light-novels/"
 FIXTURE_NOVELS = [
-    {"id": 102468, "name": "青春ブタ野郎シリーズ", "name_cn": "青春猪头少年系列", "aired": "2014-04-10",
+    {"id": 102468, "name": "青春ブタ野郎シリーズ", "name_cn": "青春猪头少年系列",
+     "name_en": "Rascal Does Not Dream series", "aired": "2014-04-10",
      "eps": 0, "vols": 15, "rating": 9, "watched": "2026-12-20", "cover": "bangumi/102468.jpg"},
     {"id": 289878, "name": "夏へのトンネル、さよならの出口", "name_cn": "通往夏天的隧道，再见的出口",
-     "aired": "2019-07-18", "eps": 0, "vols": 1, "rating": 0, "watched": "2026-12-20", "cover": ""},
+     "name_en": "The Tunnel to Summer, the Exit of Goodbyes", "aired": "2019-07-18", "eps": 0, "vols": 1, "rating": 0, "watched": "2026-12-20", "cover": ""},
 ]
 
 
@@ -975,6 +982,8 @@ class LightNovelTests(unittest.TestCase):
         self.assertIn("1 vol", t)
         self.assertNotIn("1 vols", t)
         self.assertNotIn(" eps", t)
+        self.assertIn("Rascal Does Not Dream series", t)
+        self.assertNotIn("青春猪头少年系列", t)
         hrefs = [a.get("href") for a in tags(self.html, "a")]
         self.assertIn("https://bgm.tv/subject/102468", hrefs)
         self.assertIn("https://bgm.tv/book/list/fixture_user/collect", hrefs)
@@ -1010,9 +1019,9 @@ class LightNovelEmptyStatesTests(unittest.TestCase):
 
 GAMES_ROUTE = "/interests/games/"
 FIXTURE_GAMES = [
-    {"id": 284100, "name": "ELDEN RING", "name_cn": "艾尔登法环", "aired": "2022-02-25",
+    {"id": 284100, "name": "ELDEN RING", "name_cn": "艾尔登法环", "name_en": "Elden Ring", "aired": "2022-02-25",
      "eps": 0, "vols": 0, "rating": 10, "watched": "2026-06-01", "cover": "bangumi/284100.jpg"},
-    {"id": 12345, "name": "ある冒険", "name_cn": "某次冒险", "aired": "2017-03-03",
+    {"id": 12345, "name": "ある冒険", "name_cn": "某次冒险", "name_en": "An Adventure", "aired": "2017-03-03",
      "eps": 0, "vols": 0, "rating": 0, "watched": "2026-12-01", "cover": ""},
     {"id": 6789, "name": "Undated Game", "name_cn": "", "aired": "",
      "eps": 0, "vols": 0, "rating": 8, "watched": "2025-01-01", "cover": ""},
@@ -1043,7 +1052,9 @@ class GamesTests(unittest.TestCase):
         self.assertIn("2017", t)
         self.assertIn("Undated Game ★ 8", t)
         self.assertNotRegex(t, r"\d+ (eps?|vols?)\b")
-        self.assertIn("艾尔登法环", t)
+        self.assertIn("An Adventure", t)       # English title under the Japanese one
+        self.assertNotIn("Elden Ring", t)      # ...but not when the original is already English
+        self.assertNotIn("艾尔登法环", t)
         hrefs = [a.get("href") for a in tags(self.html, "a")]
         for i in (284100, 12345, 6789):
             self.assertIn(f"https://bgm.tv/subject/{i}", hrefs)
@@ -1121,7 +1132,7 @@ class FetchScriptTests(unittest.TestCase):
             api_entry(3, "2026-06-01T10:00:00+08:00", private=True),
         ])
         self.assertEqual([i["id"] for i in items], [2, 1])
-        self.assertEqual(items[1], {"id": 1, "name": "name 1", "name_cn": "cn 1", "aired": "2020-01-10",
+        self.assertEqual(items[1], {"id": 1, "name": "name 1", "name_en": "", "name_cn": "cn 1", "aired": "2020-01-10",
                                     "eps": 12, "vols": 0, "rating": 8, "watched": "2025-01-01", "cover": ""})
 
     def test_covers_downloaded_once(self):
@@ -1142,6 +1153,39 @@ class FetchScriptTests(unittest.TestCase):
         self.assertEqual({i["id"]: i["cover"] for i in items}, {1: "bangumi/1.jpg", 2: "", 3: "bangumi/3.png"})
         self.assertEqual((folder / "1.jpg").read_bytes(), b"jpeg")
 
+    def test_english_titles_by_id(self):
+        import tempfile
+        path = Path(tempfile.mkdtemp()) / "english_titles.toml"
+        path.write_text('# comment\n1 = "One"  # 一\n3 = "Three"\n', encoding="utf-8")
+        english = fetch_bangumi.load_english_titles(path)
+        self.assertEqual(english, {"1": "One", "3": "Three"})
+        items = {i["id"]: i for i in fetch_bangumi.build([api_entry(1, "2026-01-01"), api_entry(2, "2026-01-02")],
+                                                         english)}
+        self.assertEqual(items[1]["name_en"], "One")
+        self.assertEqual(items[2]["name_en"], "")
+        self.assertEqual(fetch_bangumi.load_english_titles(path.with_name("missing.toml")), {})
+
+    def test_needs_english_only_for_japanese_or_chinese_titles(self):
+        def item(name, name_en="", name_cn=""):
+            return {"name": name, "name_en": name_en, "name_cn": name_cn}
+        self.assertTrue(fetch_bangumi.needs_english(item("葬送のフリーレン")))
+        self.assertTrue(fetch_bangumi.needs_english(item("黑神话：悟空")))
+        self.assertTrue(fetch_bangumi.needs_english(item("CLANNAD 〜AFTER STORY〜")))
+        self.assertTrue(fetch_bangumi.needs_english(item("", name_cn="某个")))
+        self.assertFalse(fetch_bangumi.needs_english(item("葬送のフリーレン", "Frieren")))
+        for latin in ("Fate/Zero", "SPY×FAMILY", "Cyberpunk 2077", "Clair Obscur: Expedition 33", "Pokémon"):
+            self.assertFalse(fetch_bangumi.needs_english(item(latin)), latin)
+
+    def test_site_english_titles_file_is_valid(self):
+        import tomllib
+        with open(REPO / "data" / "english_titles.toml", "rb") as f:
+            titles = tomllib.load(f)
+        self.assertGreater(len(titles), 100)
+        for key, value in titles.items():
+            self.assertRegex(key, r"^\d+$")
+            self.assertIsInstance(value, str)
+            self.assertTrue(value.strip(), key)
+
     def test_light_novels_need_the_tag(self):
         novel, manga = api_entry(1, "2026-01-01"), api_entry(2, "2026-01-01")
         novel["subject"]["tags"] = [{"name": "恋爱", "count": 9}, {"name": "轻小说", "count": 50}]
@@ -1157,6 +1201,7 @@ class FetchScriptTests(unittest.TestCase):
         novel["subject"].update(tags=[{"name": "轻小说"}], volumes=15)
         book_pages = [novel, api_entry(6, "2026-01-01")]
         anime_pages = [api_entry(7, "2026-01-01")]
+        anime_pages[0]["subject"]["name"] = "日本語のタイトル"
         game_pages = [api_entry(8, "2026-01-01")]
         root = Path(tempfile.mkdtemp())
         (root / "data").mkdir()
@@ -1165,12 +1210,21 @@ class FetchScriptTests(unittest.TestCase):
             return {fetch_bangumi.ANIME: anime_pages, fetch_bangumi.BOOK: book_pages,
                     fetch_bangumi.GAME: game_pages}[subject_type]
 
+        (root / "data" / "english_titles.toml").write_text('5 = "Light Novel Five"\n', encoding="utf-8")
+        import contextlib
+        import io
+        printed = io.StringIO()
         with mock.patch.object(fetch_bangumi, "REPO", root), \
-             mock.patch.object(fetch_bangumi, "fetch_collection", fake_fetch):
+             mock.patch.object(fetch_bangumi, "ENGLISH_TITLES", root / "data" / "english_titles.toml"), \
+             mock.patch.object(fetch_bangumi, "fetch_collection", fake_fetch), \
+             contextlib.redirect_stdout(printed):
             self.assertEqual(fetch_bangumi.main(["--user", "u", "--no-covers"]), 0)
+        self.assertIn('7 = ""  # 日本語のタイトル', printed.getvalue())  # missing English title listed
+        self.assertNotIn("name 5", printed.getvalue())
         out = json.loads((root / "data" / "bangumi.json").read_text(encoding="utf-8"))
         self.assertEqual([a["id"] for a in out["anime"]], [7])
-        self.assertEqual([(n["id"], n["vols"]) for n in out["light_novels"]], [(5, 15)])
+        self.assertEqual([(n["id"], n["vols"], n["name_en"]) for n in out["light_novels"]],
+                         [(5, 15, "Light Novel Five")])
         self.assertEqual([g["id"] for g in out["games"]], [8])
 
     def test_username_from_config(self):

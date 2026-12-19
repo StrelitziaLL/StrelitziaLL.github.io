@@ -11,12 +11,17 @@ Reads the username from hugo.toml -> [params.bangumi] user, asks the public Bang
                             read by layouts/bangumi.html
   assets/bangumi/<id>.jpg   cover images (or .png etc., as Bangumi serves them); Hugo publishes resized copies, never these files
 
-Both are build output: they are in .gitignore and the publishing workflow makes fresh ones
+English titles come from data/english_titles.toml (written by hand, committed): Bangumi has
+no reliable English title field. The script lists any entry with a Japanese or Chinese title
+that still has no English one there.
+
+Both outputs are build output: they are in .gitignore and the publishing workflow makes fresh ones
 on every run. Entries you marked private on Bangumi are never returned by the API.
 Standard library only.
 """
 import argparse
 import json
+import re
 import sys
 import time
 import tomllib
@@ -35,6 +40,9 @@ DONE = 2             # collection type: 看过/读过/玩过 (1 wish, 2 done, 3 
 LIGHT_NOVEL_TAG = "轻小说"
 PAGE_SIZE = 50
 COVER_TYPES = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+ENGLISH_TITLES = REPO / "data" / "english_titles.toml"
+# Kana, CJK ideographs and CJK punctuation/fullwidth forms: a title with any of these needs an English line.
+NON_LATIN = re.compile(r"[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]")
 
 
 def get(url, *, retries=3):
@@ -72,12 +80,14 @@ def cover_url(subject):
     return images.get("common") or images.get("large") or images.get("medium") or ""
 
 
-def simplify(entry):
+def simplify(entry, english=None):
     """The few fields the site shows, from one API collection entry."""
     s = entry.get("subject") or {}
+    sid = s.get("id") or entry.get("subject_id")
     return {
-        "id": s.get("id") or entry.get("subject_id"),
+        "id": sid,
         "name": (s.get("name") or "").strip(),
+        "name_en": (english or {}).get(str(sid), "").strip(),
         "name_cn": (s.get("name_cn") or "").strip(),
         "aired": s.get("date") or "",              # first air/publication date, YYYY-MM-DD
         "eps": s.get("eps") or 0,
@@ -88,11 +98,26 @@ def simplify(entry):
     }
 
 
-def build(entries):
-    """Site entries, newest "watched" date first, private ones dropped."""
-    items = [simplify(e) for e in entries if not e.get("private")]
+def build(entries, english=None):
+    """Site entries, newest "watched" date first, private ones dropped.
+    english: {Bangumi id as text: English title}, from data/english_titles.toml."""
+    items = [simplify(e, english) for e in entries if not e.get("private")]
     items = [i for i in items if i["id"]]
     return sorted(items, key=lambda i: i["watched"], reverse=True)
+
+
+def load_english_titles(path=None):
+    """{Bangumi id as text: English title} from data/english_titles.toml ({} if the file is missing)."""
+    path = path or ENGLISH_TITLES
+    if not path.exists():
+        return {}
+    with open(path, "rb") as f:
+        return {str(k): str(v) for k, v in tomllib.load(f).items()}
+
+
+def needs_english(item):
+    """True if the entry's title is in Japanese or Chinese and has no English title yet."""
+    return bool(NON_LATIN.search(item["name"] or item["name_cn"])) and not item["name_en"]
 
 
 def is_light_novel(entry):
@@ -140,7 +165,8 @@ def main(argv=None):
     anime_entries = fetch_collection(user, ANIME)
     novel_entries = [e for e in fetch_collection(user, BOOK) if is_light_novel(e)]
     game_entries = fetch_collection(user, GAME)
-    anime, novels, games = build(anime_entries), build(novel_entries), build(game_entries)
+    english = load_english_titles()
+    anime, novels, games = (build(e, english) for e in (anime_entries, novel_entries, game_entries))
     if not args.no_covers:
         download_covers(anime_entries, anime, REPO / "assets" / "bangumi")
         download_covers(novel_entries, novels, REPO / "assets" / "bangumi")
@@ -156,6 +182,11 @@ def main(argv=None):
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"Wrote {len(anime)} anime, {len(novels)} light novels and {len(games)} games for {user}"
           f" to {out.relative_to(REPO)}")
+    missing = [i for i in anime + novels + games if needs_english(i)]
+    if missing:
+        print(f"{len(missing)} without an English title; add them to data/english_titles.toml:")
+        for i in missing:
+            print(f'  {i["id"]} = ""  # {i["name"] or i["name_cn"]}')
     return 0
 
 

@@ -217,8 +217,21 @@ The text above each list is the page's Markdown (`content/anime.md`, `content/li
    It also rebuilds the site **every day**, so new entries show up within a day without a push. To update right away:
    GitHub → Actions → "Deploy Hugo site to Pages" → **Run workflow**.
 
-What's shown: the original and Chinese titles, episode or volume count (for games, the release year) and your own
-rating (no comments or tags).
+What's shown: the original title, its English title under it, episode or volume count (for games, the release year)
+and your own rating (no comments or tags).
+
+**English titles** come from `data/english_titles.toml`, which you edit by hand (Bangumi has no reliable English
+title). Each line is a Bangumi id (the number in `https://bgm.tv/subject/<id>`) and the English title; the comment
+after it is the original title, for reference:
+
+```toml
+400602 = "Frieren: Beyond Journey's End"  # 葬送のフリーレン
+```
+
+Titles already in English (Fate/Zero, Cyberpunk 2077) need no line. When you add a Japanese or Chinese title on
+Bangumi, it shows without an English line until you add one: `scripts/fetch_bangumi.py` ends by listing every entry
+still missing, as lines ready to paste in (on GitHub: Actions → the latest "Deploy Hugo site to Pages" run →
+build → "Fetch … from Bangumi"). Use the official English release title where there is one.
 Only public entries are visible to the script; anything you mark private on Bangumi stays off the site.
 If Bangumi is down during a build, that build stops and the site stays as it was.
 

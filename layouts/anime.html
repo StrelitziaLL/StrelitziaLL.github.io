@@ -22,12 +22,14 @@
     {{ len $data.anime }} watched · from my <a href="{{ $profile }}">Bangumi list</a>
     {{- with $data.fetched }} · updated {{ time.Format "January 2, 2006" . }}{{ end }}
   </p>
+    {{- /* Grouped by the year each show first aired, newest first; shows with no air date come last. */}}
+    {{- $all := sort $data.anime "aired" "desc" }}
     {{- $years := slice }}
-    {{- range $data.anime }}{{ $y := substr .watched 0 4 | default "Earlier" }}{{ if not (in $years $y) }}{{ $years = $years | append $y }}{{ end }}{{ end }}
+    {{- range $all }}{{ $y := substr .aired 0 4 | default "Year unknown" }}{{ if not (in $years $y) }}{{ $years = $years | append $y }}{{ end }}{{ end }}
     {{- range $years }}
       {{- $year := . }}
       {{- $shows := slice }}
-      {{- range $data.anime }}{{ if eq (substr .watched 0 4 | default "Earlier") $year }}{{ $shows = $shows | append . }}{{ end }}{{ end }}
+      {{- range $all }}{{ if eq (substr .aired 0 4 | default "Year unknown") $year }}{{ $shows = $shows | append . }}{{ end }}{{ end }}
   <section class="anime-year">
     <h2>{{ $year }} <span class="meta">{{ len $shows }}</span></h2>
     <ul class="anime-grid">
@@ -45,7 +47,6 @@
         <p class="anime-alt" lang="zh-Hans">{{ $a.name_cn }}</p>
         {{- end }}
           {{- $facts := slice }}
-          {{- with $a.aired }}{{ $facts = $facts | append (substr . 0 4) }}{{ end }}
           {{- with $a.eps }}{{ $facts = $facts | append (printf "%d ep%s" (int .) (cond (eq (int .) 1) "" "s")) }}{{ end }}
         <p class="meta">
           {{- delimit $facts " · " }}

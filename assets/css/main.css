@@ -501,7 +501,7 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 @media (max-width: 760px) { .gallery { columns: 2; } }
 @media (max-width: 480px) { .gallery { columns: 1; } }
 
-/* Anime: Bangumi "watched" list, one poster grid per year. The whole card links to Bangumi (.card-link). */
+/* Anime: Bangumi "watched" list, one poster grid per year aired. The whole card links to Bangumi (.card-link). */
 .anime-year h2 .meta { font-weight: 400; margin-left: 6px; }
 .anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 20px; list-style: none; padding: 0; margin: 0; }
 .anime { position: relative; }

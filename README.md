@@ -116,7 +116,8 @@ YAML rejects `\$` and the build stops with "found unknown escape character".
 
 ### Add a course
 
-In `data/coursework.yaml`, under the right group:
+In `data/coursework.yaml`, under the right term (terms run newest first; use the course title from the
+[NYU Bulletin](https://bulletins.nyu.edu/), and leave out grades, GPA and other transcript details):
 
 ```yaml
     - code: "XX-UY 0000"

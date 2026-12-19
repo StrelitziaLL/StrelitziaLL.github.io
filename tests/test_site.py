@@ -347,7 +347,7 @@ class DataPagesTests(unittest.TestCase):
         # Official descriptions are quoted text ("A first course ..."); check the rest of the page.
         t = text(re.sub(r'<div class="?course-detail"?>.*?</div>', "", h, flags=re.S))
         for s in ("MA-UY 4614", "Applied Analysis", "Lai-Sang Young", "CS-UY 1114",
-                  "Earlier mathematics", "MA-UY 1044", "MA-UY 3014", "MA-UY 4444", "PH-UY 1013",
+                  "Fall 2024", "MA-UY 1044", "MA-UY 3014", "MA-UY 4444", "PH-UY 1013",
                   "STS-UY 2144",
                   "Advanced Seminar in Science and Technology", "Topic: Technology and Environmental Justice",
                   "Partial Differential Equations", "Theory of Probability", "Introduction to Mathematical Modeling"):
@@ -368,7 +368,7 @@ class DataPagesTests(unittest.TestCase):
 
     def test_course_descriptions(self):
         h = page(self.pub, "/coursework/")
-        self.assertEqual(len(re.findall(r"<details", h)), 22)  # every course
+        self.assertEqual(len(re.findall(r"<details", h)), 24)  # every course
         details = " ".join(re.findall(r'<div class="?course-detail"?>.*?</div>', h, re.S))
         for s in ("Fourier series and other orthogonal systems", "4 credits", "3 + 1 credits", "NYU Bulletin"):
             self.assertIn(s, text(details))
@@ -391,7 +391,18 @@ class DataPagesTests(unittest.TestCase):
 
     def test_coursework_cards(self):
         h = page(self.pub, "/coursework/")
-        self.assertEqual(len(re.findall(r'<section class="?card', h)), 5)
+        self.assertEqual(len(re.findall(r'<section class="?card', h)), 6)
+
+    def test_coursework_by_term(self):
+        # One card per term, newest first, then exam credit; nothing else from the transcript.
+        h = page(self.pub, "/coursework/")
+        self.assertEqual([text(x) for x in re.findall(r"<h2>(.*?)</h2>", h)],
+                         ["Fall 2026", "Spring 2026", "Fall 2025", "Spring 2025", "Fall 2024",
+                          "Credit by exam (IB Higher Level)"])
+        t = text(h)
+        for s in ("GPA", "Credit Enrolled", "Credits Earned", "Academic Standing", "Good Academic",
+                  "Sophomore", "Junior", "Freshman", "Examination Hour", "EX-UY", "Tandon Schl"):
+            self.assertNotIn(s, t)
 
     def test_teaching_timeline(self):
         h = page(self.pub, "/teaching/")
@@ -547,7 +558,7 @@ class HideTodosDataTests(unittest.TestCase):
     def test_todo_only_groups_hidden(self):
         t = text(page(self.pub, "/coursework/"))
         self.assertIn("Linear Algebra", t)
-        self.assertIn("Other courses", t)
+        self.assertIn("Fall 2026", t)
         self.assertNotIn("TODO", t)
 
     def test_no_todo_text_on_data_pages(self):

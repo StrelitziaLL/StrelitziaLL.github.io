@@ -827,12 +827,12 @@ class AnimeTests(unittest.TestCase):
         })
         cls.html = page(cls.pub, ANIME_ROUTE)
 
-    def test_grouped_by_year_newest_first(self):
+    def test_grouped_by_year_aired_newest_first(self):
         years = [text(h) for h in re.findall(r"<h2[^>]*>(.*?)</h2>", self.html, re.S)]
-        self.assertEqual(years, ["2026 2", "2024 1"])
+        self.assertEqual(years, ["2023 1", "2005 1", "Year unknown 1"])  # by year aired
         t = text(self.html)
-        self.assertLess(t.index("葬送のフリーレン"), t.index("ある映画"))
-        self.assertLess(t.index("ある映画"), t.index("Old Film"))
+        self.assertLess(t.index("葬送のフリーレン"), t.index("Old Film"))
+        self.assertLess(t.index("Old Film"), t.index("ある映画"))
         self.assertNotRegex(self.html, r'lang="?ja"?>Old Film')
 
     def test_links_to_bangumi(self):
@@ -847,10 +847,10 @@ class AnimeTests(unittest.TestCase):
         self.assertIn("updated December 19, 2026", t)
         self.assertIn("葬送的芙莉莲", t)          # Chinese title under the original
         self.assertEqual(t.count("ある映画"), 1)   # ...but not when it is the same
-        self.assertIn("2023 · 28 eps · ★ 10", t)
+        self.assertIn("28 eps · ★ 10", t)
         self.assertIn("1 ep", t)
         self.assertNotIn("1 eps", t)
-        self.assertIn("2005 · ★ 7", t)
+        self.assertIn("Old Film ★ 7", t)
         for meta in re.findall(r'<p class="?meta"?>(.*?)</p>', self.html, re.S):  # no dangling separators
             self.assertNotRegex(text(meta), r"^·|·$|·\s*·", meta)
 
@@ -877,7 +877,10 @@ class AnimeTests(unittest.TestCase):
 
 class AnimeEmptyStatesTests(unittest.TestCase):
     def test_todo_without_username(self):
-        self.assertIn("TODO: Bangumi username", text(page(build_site(), ANIME_ROUTE)))
+        self.assertIn("TODO: Bangumi username", text(page(build_site(configs=["no-bangumi.toml"]), ANIME_ROUTE)))
+
+    def test_site_has_bangumi_user(self):
+        self.assertTrue(fetch_bangumi.configured_user())
 
     def test_todo_when_list_not_fetched(self):
         self.assertIn("TODO: anime list", text(page(build_site(configs=["bangumi.toml"]), ANIME_ROUTE)))

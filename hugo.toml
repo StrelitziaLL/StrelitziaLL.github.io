@@ -21,7 +21,7 @@ disableKinds = ["taxonomy", "term", "rss"]
   # Its "watched" anime list fills the Anime page (scripts/fetch_bangumi.py, run on publish).
   # Leave empty to show a TODO placeholder there.
   [params.bangumi]
-    user = ""
+    user = "1309829"
 
   # Other profiles, shown after GitHub · email · CV. Add more blocks for Google Scholar etc.
   [[params.profiles]]

@@ -97,6 +97,9 @@
         computation, graph theory.
     - code: "MA-UY 3014"
       title: "Theory of Probability"
+      notes:
+        - label: "Lecture notes"
+          file: "notes/ma-uy-3014-probability-lecture-notes.pdf"
       credits: "4"
       description: |-
         An introduction to the mathematical treatment of random phenomena occurring in the natural,
@@ -106,6 +109,9 @@
         stochastic processes.
     - code: "MA-UY 4204"
       title: "Ordinary Differential Equations"
+      notes:
+        - label: "Lecture notes"
+          file: "notes/ma-uy-4204-ode-lecture-notes.pdf"
       credits: "4"
       description: |-
         A first course in ordinary differential equations, including analytical solution methods, elementary

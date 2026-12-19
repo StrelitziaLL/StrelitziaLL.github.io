@@ -190,10 +190,16 @@ In `data/teaching.yaml`:
 
 A photo without `alt` text shows a red TODO under it.
 
-### Anime list (from Bangumi)
+### Anime and light novel lists (from Bangumi)
 
-The Anime page (`/interests/anime/`) shows every anime you've marked **看过 (watched)** on
-[Bangumi](https://bgm.tv/), grouped by the year each show first aired, newest first. Each poster links to the show's Bangumi page.
+Both pages are filled from your [Bangumi](https://bgm.tv/) collection; each poster links to its Bangumi page.
+
+- **Anime** (`/interests/anime/`): every anime you've marked **看过 (watched)**, grouped by the year it first aired,
+  newest first.
+- **Japanese Light Novels** (`/interests/light-novels/`): every book you've marked **读过 (read)** that is tagged
+  **轻小说** (light novel) on Bangumi, newest first. Manga and other books you mark as read stay off this page.
+
+The text above each list is the page's Markdown (`content/anime.md`, `content/light-novels.md`).
 
 1. In `hugo.toml`, set your Bangumi username: the part after `/user/` in your profile address
    (`https://bgm.tv/user/<this>`); if you never set a username, that part is a number, which works too.
@@ -207,11 +213,11 @@ The Anime page (`/interests/anime/`) shows every anime you've marked **看过 (w
    It also rebuilds the site **every day**, so new entries show up within a day without a push. To update right away:
    GitHub → Actions → "Deploy Hugo site to Pages" → **Run workflow**.
 
-What's shown: the original and Chinese titles, episode count and your own rating (no comments or tags).
+What's shown: the original and Chinese titles, episode or volume count and your own rating (no comments or tags).
 Only public entries are visible to the script; anything you mark private on Bangumi stays off the site.
 If Bangumi is down during a build, that build stops and the site stays as it was.
 
-To see the list on your own computer, run `py -3 scripts/fetch_bangumi.py` (Mac: `python3 ...`, Python 3.11 or newer),
+To see the lists on your own computer, run `py -3 scripts/fetch_bangumi.py` (Mac: `python3 ...`, Python 3.11 or newer),
 then `hugo server`. The downloaded `data/bangumi.json` and `assets/bangumi/` are never committed (`.gitignore`), and the
 tests ignore them.
 

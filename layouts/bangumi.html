@@ -1,0 +1,54 @@
+{{ define "main" }}
+{{ partial "page-hero.html" . }}
+{{- /* A list from Bangumi, chosen by `collection` in the page's front matter: "anime" (watched)
+       or "light_novels" (read). data/bangumi.json and assets/bangumi/ are written by
+       scripts/fetch_bangumi.py (the publishing workflow runs it before every build). */}}
+{{- $kinds := dict
+  "anime" (dict "label" "anime list" "done" "watched" "list" "anime" "unit" "ep" "byYear" true)
+  "light_novels" (dict "label" "light novel list" "done" "read" "list" "book" "unit" "vol" "byYear" false) }}
+{{- $key := .Params.collection | default "anime" }}
+{{- $kind := index $kinds $key }}
+{{- $user := site.Params.bangumi.user | default "" }}
+{{- $data := hugo.Data.bangumi }}
+{{- $fetched := and $data (eq (string $data.user) (string $user)) (isset $data $key) }}
+<div class="container page-body">
+  {{- with .Content }}
+  <div class="prose reveal">{{ . }}</div>
+  {{- end }}
+  {{- if not $user }}
+    {{- with partial "todo.html" "Bangumi username in hugo.toml" }}
+  <p>{{ . }}</p>
+    {{- end }}
+  {{- else if not $fetched }}
+    {{- with partial "todo.html" (printf "%s: run scripts/fetch_bangumi.py" $kind.label) }}
+  <p>{{ . }}</p>
+    {{- end }}
+  {{- else if not (index $data $key) }}
+  <p>Nothing marked as {{ $kind.done }} yet.</p>
+  {{- else }}
+    {{- $items := index $data $key }}
+    {{- $profile := printf "https://bgm.tv/%s/list/%s/collect" $kind.list $user }}
+  <p class="meta poster-summary reveal">
+    {{ len $items }} {{ $kind.done }} · from my <a href="{{ $profile }}">Bangumi list</a>
+    {{- with $data.fetched }} · updated {{ time.Format "January 2, 2006" . }}{{ end }}
+  </p>
+    {{- /* Newest first by first air/publication date; entries with no date come last. */}}
+    {{- $all := sort $items "aired" "desc" }}
+    {{- if $kind.byYear }}
+      {{- $years := slice }}
+      {{- range $all }}{{ $y := substr .aired 0 4 | default "Year unknown" }}{{ if not (in $years $y) }}{{ $years = $years | append $y }}{{ end }}{{ end }}
+      {{- range $years }}
+        {{- $year := . }}
+        {{- $group := slice }}
+        {{- range $all }}{{ if eq (substr .aired 0 4 | default "Year unknown") $year }}{{ $group = $group | append . }}{{ end }}{{ end }}
+  <section class="poster-year">
+    <h2>{{ $year }} <span class="meta">{{ len $group }}</span></h2>
+    {{ partial "bangumi-grid.html" (dict "items" $group "unit" $kind.unit) }}
+  </section>
+      {{- end }}
+    {{- else }}
+  {{ partial "bangumi-grid.html" (dict "items" $all "unit" $kind.unit) }}
+    {{- end }}
+  {{- end }}
+</div>
+{{ end }}

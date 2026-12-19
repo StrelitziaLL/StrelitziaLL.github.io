@@ -1,11 +1,13 @@
-"""Download the anime marked "watched" (看过) on Bangumi for the Anime page.
+"""Download your anime and light novels from Bangumi for the Anime and Light Novels pages.
 
 Run from the repo root:  py -3 scripts/fetch_bangumi.py  (Mac: python3 ...)
 
 Reads the username from hugo.toml -> [params.bangumi] user, asks the public Bangumi API
 (https://bangumi.github.io/api/) for that user's public collection, and writes:
 
-  data/bangumi.json         one entry per anime, newest first (read by layouts/anime.html)
+  data/bangumi.json         "anime": everything marked 看过 (watched);
+                            "light_novels": books marked 读过 (read) and tagged 轻小说 (light novel);
+                            read by layouts/bangumi.html
   assets/bangumi/<id>.jpg   cover images (or .png etc., as Bangumi serves them); Hugo publishes resized copies, never these files
 
 Both are build output: they are in .gitignore and the publishing workflow makes fresh ones
@@ -27,8 +29,9 @@ REPO = Path(__file__).resolve().parent.parent
 API = "https://api.bgm.tv/v0"
 # Bangumi asks API clients to identify themselves.
 USER_AGENT = "StrelitziaLL/strelitziall.github.io (https://github.com/StrelitziaLL/strelitziall.github.io)"
-ANIME = 2      # subject_type: anime
-WATCHED = 2    # collection type: 看过 (1 wish, 2 watched, 3 watching, 4 on hold, 5 dropped)
+BOOK, ANIME = 1, 2   # subject_type
+DONE = 2             # collection type: 看过/读过 (1 wish, 2 done, 3 in progress, 4 on hold, 5 dropped)
+LIGHT_NOVEL_TAG = "轻小说"
 PAGE_SIZE = 50
 COVER_TYPES = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 
@@ -49,12 +52,12 @@ def get(url, *, retries=3):
         time.sleep(2 ** attempt)
 
 
-def fetch_collection(user, *, get=get):
-    """Every public "watched" anime entry of a user, as the API returns them."""
+def fetch_collection(user, subject_type=ANIME, *, get=get):
+    """Every public finished (watched/read) entry of one subject type, as the API returns them."""
     entries, offset = [], 0
     while True:
         query = urllib.parse.urlencode(
-            {"subject_type": ANIME, "type": WATCHED, "limit": PAGE_SIZE, "offset": offset})
+            {"subject_type": subject_type, "type": DONE, "limit": PAGE_SIZE, "offset": offset})
         page = json.loads(get(f"{API}/users/{urllib.parse.quote(user)}/collections?{query}"))
         batch = page.get("data") or []
         entries.extend(batch)
@@ -75,10 +78,11 @@ def simplify(entry):
         "id": s.get("id") or entry.get("subject_id"),
         "name": (s.get("name") or "").strip(),
         "name_cn": (s.get("name_cn") or "").strip(),
-        "aired": s.get("date") or "",              # first air date, YYYY-MM-DD
+        "aired": s.get("date") or "",              # first air/publication date, YYYY-MM-DD
         "eps": s.get("eps") or 0,
+        "vols": s.get("volumes") or 0,
         "rating": entry.get("rate") or 0,          # your own score, 0 = not rated
-        "watched": (entry.get("updated_at") or "")[:10],  # when it was marked watched
+        "watched": (entry.get("updated_at") or "")[:10],  # when it was marked watched/read
         "cover": "",
     }
 
@@ -88,6 +92,11 @@ def build(entries):
     items = [simplify(e) for e in entries if not e.get("private")]
     items = [i for i in items if i["id"]]
     return sorted(items, key=lambda i: i["watched"], reverse=True)
+
+
+def is_light_novel(entry):
+    tags = (entry.get("subject") or {}).get("tags") or []
+    return any(t.get("name") == LIGHT_NOVEL_TAG for t in tags)
 
 
 def download_covers(entries, items, folder, *, get=get):
@@ -127,18 +136,21 @@ def main(argv=None):
         print("No Bangumi username in hugo.toml ([params.bangumi] user); nothing to fetch.")
         return 0
 
-    entries = fetch_collection(user)
-    items = build(entries)
+    anime_entries = fetch_collection(user, ANIME)
+    novel_entries = [e for e in fetch_collection(user, BOOK) if is_light_novel(e)]
+    anime, novels = build(anime_entries), build(novel_entries)
     if not args.no_covers:
-        download_covers(entries, items, REPO / "assets" / "bangumi")
+        download_covers(anime_entries, anime, REPO / "assets" / "bangumi")
+        download_covers(novel_entries, novels, REPO / "assets" / "bangumi")
 
     out = REPO / "data" / "bangumi.json"
     out.write_text(json.dumps({
         "user": user,
         "fetched": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-        "anime": items,
+        "anime": anime,
+        "light_novels": novels,
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"Wrote {len(items)} watched anime for {user} to {out.relative_to(REPO)}")
+    print(f"Wrote {len(anime)} anime and {len(novels)} light novels for {user} to {out.relative_to(REPO)}")
     return 0
 
 

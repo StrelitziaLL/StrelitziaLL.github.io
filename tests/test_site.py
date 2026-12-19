@@ -819,9 +819,10 @@ import fetch_bangumi  # noqa: E402
 ANIME_ROUTE = "/interests/anime/"
 
 
-def bangumi_json(anime, user="fixture_user"):
+def bangumi_json(anime, user="fixture_user", light_novels=()):
     import json
-    return json.dumps({"user": user, "fetched": "2026-12-19", "anime": anime}, ensure_ascii=False)
+    return json.dumps({"user": user, "fetched": "2026-12-19", "anime": anime,
+                       "light_novels": list(light_novels)}, ensure_ascii=False)
 
 
 FIXTURE_ANIME = [
@@ -871,10 +872,10 @@ class AnimeTests(unittest.TestCase):
             self.assertNotRegex(text(meta), r"^·|·$|·\s*·", meta)
 
     def test_cover_reencoded_and_placeholders(self):
-        covers = [i for i in tags(self.html, "img") if "anime-cover" in i.get("class", "")]
+        covers = [i for i in tags(self.html, "img") if "poster-cover" in i.get("class", "")]
         self.assertEqual(len(covers), 1)
         self.assertTrue(covers[0]["src"].endswith(".webp"))
-        self.assertEqual(len(re.findall(r'<div class="?anime-cover', self.html)), 2)  # no cover: blank tile
+        self.assertEqual(len(re.findall(r'<div class="?poster-cover', self.html)), 2)  # no cover: blank tile
         published = [p for p in self.pub.rglob("*") if p.suffix.lower() in (".jpg", ".jpeg")]
         self.assertEqual(published, [])
         for p in self.pub.rglob("*"):
@@ -930,6 +931,70 @@ class AnimeEmptyStatesTests(unittest.TestCase):
         self.assertIn("assets/bangumi/", ignore)
 
 
+LN_ROUTE = "/interests/light-novels/"
+FIXTURE_NOVELS = [
+    {"id": 102468, "name": "青春ブタ野郎シリーズ", "name_cn": "青春猪头少年系列", "aired": "2014-04-10",
+     "eps": 0, "vols": 15, "rating": 9, "watched": "2026-12-20", "cover": "bangumi/102468.jpg"},
+    {"id": 289878, "name": "夏へのトンネル、さよならの出口", "name_cn": "通往夏天的隧道，再见的出口",
+     "aired": "2019-07-18", "eps": 0, "vols": 1, "rating": 0, "watched": "2026-12-20", "cover": ""},
+]
+
+
+class LightNovelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site(configs=["bangumi.toml"], extra_files={
+            "data/bangumi.json": bangumi_json(FIXTURE_ANIME, light_novels=FIXTURE_NOVELS),
+            "assets/bangumi/102468.jpg": FIXTURE_PHOTO,
+        })
+        cls.html = page(cls.pub, LN_ROUTE)
+
+    def test_listed_newest_first_without_year_groups(self):
+        t = text(self.html)
+        self.assertIn("2 read", t)
+        self.assertLess(t.index("夏へのトンネル"), t.index("青春ブタ野郎シリーズ"))
+        self.assertEqual(re.findall(r"<h2[^>]*>(.*?)</h2>", self.html, re.S), [])
+        self.assertNotIn("葬送", t)  # anime stay on the Anime page
+
+    def test_volumes_rating_and_links(self):
+        t = text(self.html)
+        self.assertIn("15 vols · ★ 9", t)
+        self.assertIn("1 vol", t)
+        self.assertNotIn("1 vols", t)
+        self.assertNotIn(" eps", t)
+        hrefs = [a.get("href") for a in tags(self.html, "a")]
+        self.assertIn("https://bgm.tv/subject/102468", hrefs)
+        self.assertIn("https://bgm.tv/book/list/fixture_user/collect", hrefs)
+
+    def test_cover_reencoded(self):
+        covers = [i for i in tags(self.html, "img") if "poster-cover" in i.get("class", "")]
+        self.assertEqual(len(covers), 1)
+        self.assertTrue(covers[0]["src"].endswith(".webp"))
+
+    def test_anime_page_unchanged(self):
+        self.assertIn("3 watched", text(page(self.pub, ANIME_ROUTE)))
+
+    def test_one_h1_and_back_link(self):
+        self.assertEqual(len(tags(self.html, "h1")), 1)
+        self.assertIn("/interests/", {a.get("href") for a in tags(self.html, "a")})
+
+
+class LightNovelEmptyStatesTests(unittest.TestCase):
+    def test_todo_when_not_fetched(self):
+        self.assertIn("TODO: light novel list", text(page(build_site(configs=["bangumi.toml"]), LN_ROUTE)))
+
+    def test_todo_when_data_has_no_light_novels_yet(self):
+        import json
+        old = json.dumps({"user": "fixture_user", "fetched": "2026-12-19", "anime": FIXTURE_ANIME})
+        pub = build_site(configs=["bangumi.toml"], extra_files={"data/bangumi.json": old})
+        self.assertIn("TODO: light novel list", text(page(pub, LN_ROUTE)))
+        self.assertIn("3 watched", text(page(pub, ANIME_ROUTE)))
+
+    def test_empty(self):
+        pub = build_site(configs=["bangumi.toml"], extra_files={"data/bangumi.json": bangumi_json([])})
+        self.assertIn("Nothing marked as read yet.", text(page(pub, LN_ROUTE)))
+
+
 def api_entry(sid, updated, *, private=False, rate=0, cover=True):
     images = {"common": f"https://lain.bgm.tv/pic/cover/c/{sid}.jpg",
               "large": f"https://lain.bgm.tv/pic/cover/l/{sid}.jpg"} if cover else {}
@@ -970,7 +1035,7 @@ class FetchScriptTests(unittest.TestCase):
         ])
         self.assertEqual([i["id"] for i in items], [2, 1])
         self.assertEqual(items[1], {"id": 1, "name": "name 1", "name_cn": "cn 1", "aired": "2020-01-10",
-                                    "eps": 12, "rating": 8, "watched": "2025-01-01", "cover": ""})
+                                    "eps": 12, "vols": 0, "rating": 8, "watched": "2025-01-01", "cover": ""})
 
     def test_covers_downloaded_once(self):
         import tempfile
@@ -989,6 +1054,34 @@ class FetchScriptTests(unittest.TestCase):
         self.assertEqual(sorted(calls), ["https://lain.bgm.tv/pic/cover/c/1.jpg", "https://lain.bgm.tv/pic/cover/c/3.png"])
         self.assertEqual({i["id"]: i["cover"] for i in items}, {1: "bangumi/1.jpg", 2: "", 3: "bangumi/3.png"})
         self.assertEqual((folder / "1.jpg").read_bytes(), b"jpeg")
+
+    def test_light_novels_need_the_tag(self):
+        novel, manga = api_entry(1, "2026-01-01"), api_entry(2, "2026-01-01")
+        novel["subject"]["tags"] = [{"name": "恋爱", "count": 9}, {"name": "轻小说", "count": 50}]
+        manga["subject"]["tags"] = [{"name": "漫画", "count": 50}]
+        self.assertTrue(fetch_bangumi.is_light_novel(novel))
+        self.assertFalse(fetch_bangumi.is_light_novel(manga))
+
+    def test_main_writes_anime_and_light_novels(self):
+        import json
+        import tempfile
+        import unittest.mock as mock
+        novel = api_entry(5, "2026-01-01")
+        novel["subject"].update(tags=[{"name": "轻小说"}], volumes=15)
+        book_pages = [novel, api_entry(6, "2026-01-01")]
+        anime_pages = [api_entry(7, "2026-01-01")]
+        root = Path(tempfile.mkdtemp())
+        (root / "data").mkdir()
+
+        def fake_fetch(user, subject_type=fetch_bangumi.ANIME, **kw):
+            return anime_pages if subject_type == fetch_bangumi.ANIME else book_pages
+
+        with mock.patch.object(fetch_bangumi, "REPO", root), \
+             mock.patch.object(fetch_bangumi, "fetch_collection", fake_fetch):
+            self.assertEqual(fetch_bangumi.main(["--user", "u", "--no-covers"]), 0)
+        out = json.loads((root / "data" / "bangumi.json").read_text(encoding="utf-8"))
+        self.assertEqual([a["id"] for a in out["anime"]], [7])
+        self.assertEqual([(n["id"], n["vols"]) for n in out["light_novels"]], [(5, 15)])
 
     def test_username_from_config(self):
         self.assertEqual(fetch_bangumi.configured_user(FIXTURES / "bangumi.toml"), "fixture_user")

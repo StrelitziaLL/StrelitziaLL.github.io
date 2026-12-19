@@ -191,16 +191,19 @@ In `data/teaching.yaml`:
 
 A photo without `alt` text shows a red TODO under it.
 
-### Anime and light novel lists (from Bangumi)
+### Anime, light novel and game lists (from Bangumi)
 
-Both pages are filled from your [Bangumi](https://bgm.tv/) collection; each poster links to its Bangumi page.
+All three pages are filled from your [Bangumi](https://bgm.tv/) collection; each poster links to its Bangumi page.
 
 - **Anime** (`/interests/anime/`): every anime you've marked **看过 (watched)**, grouped by the year it first aired,
   newest first.
 - **Japanese Light Novels** (`/interests/light-novels/`): every book you've marked **读过 (read)** that is tagged
   **轻小说** (light novel) on Bangumi, newest first. Manga and other books you mark as read stay off this page.
+- **Games** (`/interests/games/`): every game you've marked **玩过 (played)**, newest release first, with its
+  release year. To add a game: search for it on Bangumi (the search box, category 游戏), open its page, click
+  **玩过**, optionally give it a score, and save. Games you're still playing (在玩) or dropped (抛弃) stay off the page.
 
-The text above each list is the page's Markdown (`content/anime.md`, `content/light-novels.md`).
+The text above each list is the page's Markdown (`content/anime.md`, `content/light-novels.md`, `content/games.md`).
 
 1. In `hugo.toml`, set your Bangumi username: the part after `/user/` in your profile address
    (`https://bgm.tv/user/<this>`); if you never set a username, that part is a number, which works too.
@@ -214,7 +217,8 @@ The text above each list is the page's Markdown (`content/anime.md`, `content/li
    It also rebuilds the site **every day**, so new entries show up within a day without a push. To update right away:
    GitHub → Actions → "Deploy Hugo site to Pages" → **Run workflow**.
 
-What's shown: the original and Chinese titles, episode or volume count and your own rating (no comments or tags).
+What's shown: the original and Chinese titles, episode or volume count (for games, the release year) and your own
+rating (no comments or tags).
 Only public entries are visible to the script; anything you mark private on Bangumi stays off the site.
 If Bangumi is down during a build, that build stops and the site stays as it was.
 

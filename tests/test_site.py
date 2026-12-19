@@ -779,25 +779,26 @@ class InterestsTests(unittest.TestCase):
         self.assertIn("Photography", text(cards))
         self.assertIn("Sony A7 II", text(cards))
 
-    def test_interests_page_lists_anime_and_light_novels_in_order(self):
+    def test_interests_page_lists_anime_light_novels_and_games_in_order(self):
         h = page(self.pub, "/interests/")
         cards = re.search(r'<ul class="?cards[^>]*>(.*?)</ul>', h, re.S).group(1)
         hrefs = [a.get("href") for a in tags(cards, "a")]
-        self.assertEqual(hrefs, ["/interests/photography/", "/interests/anime/", "/interests/light-novels/"])
-        for s in ("Anime", "Japanese Light Novels"):
+        self.assertEqual(hrefs, ["/interests/photography/", "/interests/anime/", "/interests/light-novels/",
+                                 "/interests/games/"])
+        for s in ("Anime", "Japanese Light Novels", "Games"):
             self.assertIn(s, text(cards))
         self.assertIn("I’ve", text(cards))
         self.assertNotIn("&amp;rsquo;", cards)
         self.assertNotIn("&rsquo;", text(cards))
 
     def test_new_interest_pages_link_back(self):
-        for route in ("/interests/anime/", "/interests/light-novels/"):
+        for route in ("/interests/anime/", "/interests/light-novels/", "/interests/games/"):
             hero = re.search(r'<header class="?page-hero"?>(.*?)</header>', page(self.pub, route), re.S).group(1)
             self.assertIn("/interests/", {a.get("href") for a in tags(hero, "a")}, route)
 
     def test_home_interests_card_lists_all(self):
         t = text(page(self.pub, "/"))
-        for s in ("Photography", "Anime", "Japanese Light Novels"):
+        for s in ("Photography", "Anime", "Japanese Light Novels", "Games"):
             self.assertIn(s, t)
 
     def test_old_photography_url_redirects(self):
@@ -811,7 +812,8 @@ class InterestsTests(unittest.TestCase):
         self.assertIn("/interests/", {a.get("href") for a in tags(hero, "a")})
 
     def test_nav_marks_interests_inside_section(self):
-        for route in ("/interests/", "/interests/photography/", "/interests/anime/", "/interests/light-novels/"):
+        for route in ("/interests/", "/interests/photography/", "/interests/anime/", "/interests/light-novels/",
+                      "/interests/games/"):
             nav = re.findall(r"<nav[^>]*>(.*?)</nav>", page(self.pub, route), re.S)[0]
             current = [a for a in tags(nav, "a") if "aria-current" in a]
             self.assertEqual([a.get("href") for a in current], ["/interests/"], route)
@@ -830,10 +832,10 @@ import fetch_bangumi  # noqa: E402
 ANIME_ROUTE = "/interests/anime/"
 
 
-def bangumi_json(anime, user="fixture_user", light_novels=()):
+def bangumi_json(anime, user="fixture_user", light_novels=(), games=()):
     import json
     return json.dumps({"user": user, "fetched": "2026-12-19", "anime": anime,
-                       "light_novels": list(light_novels)}, ensure_ascii=False)
+                       "light_novels": list(light_novels), "games": list(games)}, ensure_ascii=False)
 
 
 FIXTURE_ANIME = [
@@ -1006,6 +1008,80 @@ class LightNovelEmptyStatesTests(unittest.TestCase):
         self.assertIn("Nothing marked as read yet.", text(page(pub, LN_ROUTE)))
 
 
+GAMES_ROUTE = "/interests/games/"
+FIXTURE_GAMES = [
+    {"id": 284100, "name": "ELDEN RING", "name_cn": "艾尔登法环", "aired": "2022-02-25",
+     "eps": 0, "vols": 0, "rating": 10, "watched": "2026-06-01", "cover": "bangumi/284100.jpg"},
+    {"id": 12345, "name": "ある冒険", "name_cn": "某次冒险", "aired": "2017-03-03",
+     "eps": 0, "vols": 0, "rating": 0, "watched": "2026-12-01", "cover": ""},
+    {"id": 6789, "name": "Undated Game", "name_cn": "", "aired": "",
+     "eps": 0, "vols": 0, "rating": 8, "watched": "2025-01-01", "cover": ""},
+]
+
+
+class GamesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site(configs=["bangumi.toml"], extra_files={
+            "data/bangumi.json": bangumi_json(FIXTURE_ANIME, light_novels=FIXTURE_NOVELS, games=FIXTURE_GAMES),
+            "assets/bangumi/284100.jpg": FIXTURE_PHOTO,
+        })
+        cls.html = page(cls.pub, GAMES_ROUTE)
+
+    def test_listed_by_release_newest_first_without_year_groups(self):
+        t = text(self.html)
+        self.assertIn("3 played", t)
+        self.assertLess(t.index("ELDEN RING"), t.index("ある冒険"))
+        self.assertLess(t.index("ある冒険"), t.index("Undated Game"))
+        self.assertEqual(re.findall(r"<h2[^>]*>(.*?)</h2>", self.html, re.S), [])
+        self.assertNotIn("葬送", t)       # anime stay on the Anime page
+        self.assertNotIn("青春ブタ", t)   # light novels stay on theirs
+
+    def test_release_year_rating_and_links(self):
+        t = text(self.html)
+        self.assertIn("2022 · ★ 10", t)   # release year instead of an episode count
+        self.assertIn("2017", t)
+        self.assertIn("Undated Game ★ 8", t)
+        self.assertNotRegex(t, r"\d+ (eps?|vols?)\b")
+        self.assertIn("艾尔登法环", t)
+        hrefs = [a.get("href") for a in tags(self.html, "a")]
+        for i in (284100, 12345, 6789):
+            self.assertIn(f"https://bgm.tv/subject/{i}", hrefs)
+        self.assertIn("https://bgm.tv/game/list/fixture_user/collect", hrefs)
+        for meta in re.findall(r'<p class="?meta"?>(.*?)</p>', self.html, re.S):  # no dangling separators
+            self.assertNotRegex(text(meta), r"^·|·$|·\s*·", meta)
+
+    def test_cover_reencoded(self):
+        covers = [i for i in tags(self.html, "img") if "poster-cover" in i.get("class", "")]
+        self.assertEqual(len(covers), 1)
+        self.assertTrue(covers[0]["src"].endswith(".webp"))
+
+    def test_other_pages_unchanged(self):
+        self.assertIn("3 watched", text(page(self.pub, ANIME_ROUTE)))
+        self.assertIn("2 read", text(page(self.pub, LN_ROUTE)))
+
+    def test_one_h1_and_back_link(self):
+        self.assertEqual(len(tags(self.html, "h1")), 1)
+        self.assertIn("/interests/", {a.get("href") for a in tags(self.html, "a")})
+
+
+class GamesEmptyStatesTests(unittest.TestCase):
+    def test_todo_when_not_fetched(self):
+        self.assertIn("TODO: game list", text(page(build_site(configs=["bangumi.toml"]), GAMES_ROUTE)))
+
+    def test_todo_when_data_has_no_games_yet(self):
+        import json
+        old = json.dumps({"user": "fixture_user", "fetched": "2026-12-19", "anime": FIXTURE_ANIME,
+                          "light_novels": FIXTURE_NOVELS})
+        pub = build_site(configs=["bangumi.toml"], extra_files={"data/bangumi.json": old})
+        self.assertIn("TODO: game list", text(page(pub, GAMES_ROUTE)))
+        self.assertIn("3 watched", text(page(pub, ANIME_ROUTE)))
+
+    def test_empty(self):
+        pub = build_site(configs=["bangumi.toml"], extra_files={"data/bangumi.json": bangumi_json([])})
+        self.assertIn("Nothing marked as played yet.", text(page(pub, GAMES_ROUTE)))
+
+
 def api_entry(sid, updated, *, private=False, rate=0, cover=True):
     images = {"common": f"https://lain.bgm.tv/pic/cover/c/{sid}.jpg",
               "large": f"https://lain.bgm.tv/pic/cover/l/{sid}.jpg"} if cover else {}
@@ -1073,7 +1149,7 @@ class FetchScriptTests(unittest.TestCase):
         self.assertTrue(fetch_bangumi.is_light_novel(novel))
         self.assertFalse(fetch_bangumi.is_light_novel(manga))
 
-    def test_main_writes_anime_and_light_novels(self):
+    def test_main_writes_anime_light_novels_and_games(self):
         import json
         import tempfile
         import unittest.mock as mock
@@ -1081,11 +1157,13 @@ class FetchScriptTests(unittest.TestCase):
         novel["subject"].update(tags=[{"name": "轻小说"}], volumes=15)
         book_pages = [novel, api_entry(6, "2026-01-01")]
         anime_pages = [api_entry(7, "2026-01-01")]
+        game_pages = [api_entry(8, "2026-01-01")]
         root = Path(tempfile.mkdtemp())
         (root / "data").mkdir()
 
         def fake_fetch(user, subject_type=fetch_bangumi.ANIME, **kw):
-            return anime_pages if subject_type == fetch_bangumi.ANIME else book_pages
+            return {fetch_bangumi.ANIME: anime_pages, fetch_bangumi.BOOK: book_pages,
+                    fetch_bangumi.GAME: game_pages}[subject_type]
 
         with mock.patch.object(fetch_bangumi, "REPO", root), \
              mock.patch.object(fetch_bangumi, "fetch_collection", fake_fetch):
@@ -1093,6 +1171,7 @@ class FetchScriptTests(unittest.TestCase):
         out = json.loads((root / "data" / "bangumi.json").read_text(encoding="utf-8"))
         self.assertEqual([a["id"] for a in out["anime"]], [7])
         self.assertEqual([(n["id"], n["vols"]) for n in out["light_novels"]], [(5, 15)])
+        self.assertEqual([g["id"] for g in out["games"]], [8])
 
     def test_username_from_config(self):
         self.assertEqual(fetch_bangumi.configured_user(FIXTURES / "bangumi.toml"), "fixture_user")
@@ -1106,7 +1185,7 @@ class FetchScriptTests(unittest.TestCase):
 
 # ---------------------------------------------------------------- Task 6: whole site
 ROUTES = ["/", "/research/", "/projects/", "/coursework/", "/teaching/", "/interests/", "/interests/photography/",
-          "/interests/anime/", "/interests/light-novels/"]
+          "/interests/anime/", "/interests/light-novels/", "/interests/games/"]
 # Phone-number shapes, without tripping on years, date ranges or course codes.
 PHONE_RE = (r"(?<!\d)(?:\+\d{1,3}[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}(?!\d)"  # 212-555-0123
             r"|(?<!\d)1\d{2}[\s-]?\d{4}[\s-]?\d{4}(?!\d)"                                     # 138 1234 5678

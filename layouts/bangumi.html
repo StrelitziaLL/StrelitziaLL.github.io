@@ -1,11 +1,12 @@
 {{ define "main" }}
 {{ partial "page-hero.html" . }}
-{{- /* A list from Bangumi, chosen by `collection` in the page's front matter: "anime" (watched)
-       or "light_novels" (read). data/bangumi.json and assets/bangumi/ are written by
+{{- /* A list from Bangumi, chosen by `collection` in the page's front matter: "anime" (watched),
+       "light_novels" (read) or "games" (played). data/bangumi.json and assets/bangumi/ are written by
        scripts/fetch_bangumi.py (the publishing workflow runs it before every build). */}}
 {{- $kinds := dict
   "anime" (dict "label" "anime list" "done" "watched" "list" "anime" "unit" "ep" "byYear" true)
-  "light_novels" (dict "label" "light novel list" "done" "read" "list" "book" "unit" "vol" "byYear" false) }}
+  "light_novels" (dict "label" "light novel list" "done" "read" "list" "book" "unit" "vol" "byYear" false)
+  "games" (dict "label" "game list" "done" "played" "list" "game" "unit" "year" "byYear" false) }}
 {{- $key := .Params.collection | default "anime" }}
 {{- $kind := index $kinds $key }}
 {{- $user := site.Params.bangumi.user | default "" }}

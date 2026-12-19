@@ -5,7 +5,7 @@ name: Deploy Hugo site to Pages
 on:
   push:
     branches: ["main"]
-  # Daily rebuild, so the Anime page picks up what you mark as watched on Bangumi.
+  # Daily rebuild, so the Anime, Light Novels and Games pages pick up what you mark on Bangumi.
   schedule:
     - cron: "17 19 * * *"
   workflow_dispatch:
@@ -40,7 +40,7 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Run site tests
         run: python3 tests/test_site.py -v
-      - name: Fetch anime list from Bangumi
+      - name: Fetch anime, light novel and game lists from Bangumi
         run: python3 scripts/fetch_bangumi.py
       - name: Build
         env:

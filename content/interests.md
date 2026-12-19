@@ -7,4 +7,5 @@ categories:
   - "/photography"
   - "/anime"
   - "/light-novels"
+  - "/games"
 ---

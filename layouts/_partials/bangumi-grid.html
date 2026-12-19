@@ -1,4 +1,5 @@
-{{- /* Poster grid of Bangumi entries. Params: items (from data/bangumi.json), unit ("ep" or "vol"). */ -}}
+{{- /* Poster grid of Bangumi entries. Params: items (from data/bangumi.json),
+       unit ("ep", "vol", or "year" to show the release year instead of a count). */ -}}
 {{- $unit := .unit }}
 <ul class="poster-grid">
   {{- range $i, $a := .items }}
@@ -15,7 +16,11 @@
     <p class="poster-alt" lang="zh-Hans">{{ $a.name_cn }}</p>
     {{- end }}
     {{- $facts := slice }}
-    {{- with index $a (cond (eq $unit "vol") "vols" "eps") }}{{ $facts = $facts | append (printf "%d %s%s" (int .) $unit (cond (eq (int .) 1) "" "s")) }}{{ end }}
+    {{- if eq $unit "year" }}
+      {{- with substr $a.aired 0 4 }}{{ $facts = $facts | append . }}{{ end }}
+    {{- else }}
+      {{- with index $a (cond (eq $unit "vol") "vols" "eps") }}{{ $facts = $facts | append (printf "%d %s%s" (int .) $unit (cond (eq (int .) 1) "" "s")) }}{{ end }}
+    {{- end }}
     <p class="meta">
       {{- delimit $facts " · " }}
       {{- with $a.rating }}{{ if $facts }} · {{ end }}<span class="poster-rating" title="My rating: {{ . }} out of 10"><span aria-hidden="true">★</span> {{ . }}<span class="visually-hidden"> out of 10</span></span>{{ end -}}

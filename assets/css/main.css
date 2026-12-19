@@ -477,6 +477,18 @@ math[display="block"] { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
 @media (max-width: 760px) { .gallery { columns: 2; } }
 @media (max-width: 480px) { .gallery { columns: 1; } }
 
+/* Anime: Bangumi "watched" list, one poster grid per year. The whole card links to Bangumi (.card-link). */
+.anime-year h2 .meta { font-weight: 400; margin-left: 6px; }
+.anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 20px; list-style: none; padding: 0; margin: 0; }
+.anime { position: relative; }
+.anime-cover { display: block; width: 100%; height: auto; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 10px; background: var(--chip); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+.anime:hover .anime-cover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.anime-title { font-family: var(--sans); font-size: 15px; line-height: 1.35; margin: 10px 0 2px; }
+.anime-alt { margin: 0; font-size: 13.5px; color: var(--muted); }
+.anime .meta { margin: 4px 0 0; font-size: 13px; }
+.anime-rating { color: var(--accent); white-space: nowrap; }
+@media (max-width: 480px) { .anime-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } }
+
 
 /* Footer */
 .site-footer { border-top: 1px solid var(--rule); background: var(--bg-alt); padding: 40px 0; }

@@ -190,6 +190,31 @@ In `data/teaching.yaml`:
 
 A photo without `alt` text shows a red TODO under it.
 
+### Anime list (from Bangumi)
+
+The Anime page (`/interests/anime/`) shows every anime you've marked **看过 (watched)** on
+[Bangumi](https://bgm.tv/), grouped by the year you marked it, newest first. Each poster links to the show's Bangumi page.
+
+1. In `hugo.toml`, set your Bangumi username: the part after `/user/` in your profile address
+   (`https://bgm.tv/user/<this>`); if you never set a username, that part is a number, which works too.
+
+   ```toml
+   [params.bangumi]
+     user = "your_username"
+   ```
+
+2. Push. The publishing workflow runs `scripts/fetch_bangumi.py`, which downloads the list and covers, then builds the site.
+   It also rebuilds the site **every day**, so new entries show up within a day without a push. To update right away:
+   GitHub → Actions → "Deploy Hugo site to Pages" → **Run workflow**.
+
+What's shown: the original and Chinese titles, year aired, episode count and your own rating (no comments or tags).
+Only public entries are visible to the script; anything you mark private on Bangumi stays off the site.
+If Bangumi is down during a build, that build stops and the site stays as it was.
+
+To see the list on your own computer, run `py -3 scripts/fetch_bangumi.py` (Mac: `python3 ...`, Python 3.11 or newer),
+then `hugo server`. The downloaded `data/bangumi.json` and `assets/bangumi/` are never committed (`.gitignore`), and the
+tests ignore them.
+
 ## Math
 
 Write LaTeX in Markdown pages and in project summaries and descriptions: `$...$` inline, `$$...$$` on its own line.

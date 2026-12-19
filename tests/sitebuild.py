@@ -19,6 +19,8 @@ HUGO = os.environ.get("HUGO") or shutil.which("hugo") or "hugo"
 
 # Top-level entries never copied into the throwaway build folder.
 _EXCLUDE = {".git", "public", "resources", "tests", ".superpowers", ".hugo_build.lock"}
+# Fetched Bangumi data (scripts/fetch_bangumi.py) is left out too, so tests never see a real list.
+_EXCLUDE_PATHS = {REPO / "data" / "bangumi.json", REPO / "assets" / "bangumi"}
 
 
 def build_site(*, configs=(), drafts=False, extra_files=None, remove=()):
@@ -34,9 +36,11 @@ def build_site(*, configs=(), drafts=False, extra_files=None, remove=()):
     src = tmp / "src"
 
     def ignore(directory, names):
-        if Path(directory).resolve() == REPO:
-            return [n for n in names if n in _EXCLUDE]
-        return []
+        here = Path(directory).resolve()
+        skip = [n for n in names if here / n in _EXCLUDE_PATHS]
+        if here == REPO:
+            skip += [n for n in names if n in _EXCLUDE]
+        return skip
 
     shutil.copytree(REPO, src, ignore=ignore)
 

@@ -796,6 +796,191 @@ class InterestsTests(unittest.TestCase):
         self.assertNotIn("href=/photography/", h)
 
 
+# ---------------------------------------------------------------- Anime (Bangumi)
+sys.path.insert(0, str(REPO / "scripts"))
+import fetch_bangumi  # noqa: E402
+
+ANIME_ROUTE = "/interests/anime/"
+
+
+def bangumi_json(anime, user="fixture_user"):
+    import json
+    return json.dumps({"user": user, "fetched": "2026-12-19", "anime": anime}, ensure_ascii=False)
+
+
+FIXTURE_ANIME = [
+    {"id": 400602, "name": "葬送のフリーレン", "name_cn": "葬送的芙莉莲", "aired": "2023-09-29", "eps": 28,
+     "rating": 10, "watched": "2026-11-02", "cover": "bangumi/400602.jpg"},
+    {"id": 1, "name": "ある映画", "name_cn": "ある映画", "aired": "", "eps": 1,
+     "rating": 0, "watched": "2026-03-01", "cover": ""},
+    {"id": 2, "name": "Old Film", "name_cn": "", "aired": "2005-04-01", "eps": 0,
+     "rating": 7, "watched": "2024-08-15", "cover": ""},
+]
+
+
+class AnimeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pub = build_site(configs=["bangumi.toml"], extra_files={
+            "data/bangumi.json": bangumi_json(FIXTURE_ANIME),
+            "assets/bangumi/400602.jpg": FIXTURE_PHOTO,
+        })
+        cls.html = page(cls.pub, ANIME_ROUTE)
+
+    def test_grouped_by_year_newest_first(self):
+        years = [text(h) for h in re.findall(r"<h2[^>]*>(.*?)</h2>", self.html, re.S)]
+        self.assertEqual(years, ["2026 2", "2024 1"])
+        t = text(self.html)
+        self.assertLess(t.index("葬送のフリーレン"), t.index("ある映画"))
+        self.assertLess(t.index("ある映画"), t.index("Old Film"))
+        self.assertNotRegex(self.html, r'lang="?ja"?>Old Film')
+
+    def test_links_to_bangumi(self):
+        hrefs = [a.get("href") for a in tags(self.html, "a")]
+        for i in (400602, 1, 2):
+            self.assertIn(f"https://bgm.tv/subject/{i}", hrefs)
+        self.assertIn("https://bgm.tv/anime/list/fixture_user/collect", hrefs)
+
+    def test_details(self):
+        t = text(self.html)
+        self.assertIn("3 watched", t)
+        self.assertIn("updated December 19, 2026", t)
+        self.assertIn("葬送的芙莉莲", t)          # Chinese title under the original
+        self.assertEqual(t.count("ある映画"), 1)   # ...but not when it is the same
+        self.assertIn("2023 · 28 eps · ★ 10", t)
+        self.assertIn("1 ep", t)
+        self.assertNotIn("1 eps", t)
+        self.assertIn("2005 · ★ 7", t)
+        for meta in re.findall(r'<p class="?meta"?>(.*?)</p>', self.html, re.S):  # no dangling separators
+            self.assertNotRegex(text(meta), r"^·|·$|·\s*·", meta)
+
+    def test_cover_reencoded_and_placeholders(self):
+        covers = [i for i in tags(self.html, "img") if "anime-cover" in i.get("class", "")]
+        self.assertEqual(len(covers), 1)
+        self.assertTrue(covers[0]["src"].endswith(".webp"))
+        self.assertEqual(len(re.findall(r'<div class="?anime-cover', self.html)), 2)  # no cover: blank tile
+        published = [p for p in self.pub.rglob("*") if p.suffix.lower() in (".jpg", ".jpeg")]
+        self.assertEqual(published, [])
+        for p in self.pub.rglob("*"):
+            if p.is_file():
+                self.assertNotIn(SECRET, p.read_bytes(), p)
+
+    def test_japanese_titles_marked(self):
+        langs = {text(m.group(2)): m.group(1) for m in
+                 re.finditer(r'<a class="?card-link"?[^>]*?(?: lang="?([\w-]+)"?)?>(.*?)</a>', self.html)}
+        self.assertEqual(langs["葬送のフリーレン"], "ja")
+
+    def test_one_h1_and_back_link(self):
+        self.assertEqual(len(tags(self.html, "h1")), 1)
+        self.assertIn("/interests/", {a.get("href") for a in tags(self.html, "a")})
+
+
+class AnimeEmptyStatesTests(unittest.TestCase):
+    def test_todo_without_username(self):
+        self.assertIn("TODO: Bangumi username", text(page(build_site(), ANIME_ROUTE)))
+
+    def test_todo_when_list_not_fetched(self):
+        self.assertIn("TODO: anime list", text(page(build_site(configs=["bangumi.toml"]), ANIME_ROUTE)))
+
+    def test_list_of_another_user_not_shown(self):
+        pub = build_site(configs=["bangumi.toml"], extra_files={
+            "data/bangumi.json": bangumi_json(FIXTURE_ANIME, user="someone_else")})
+        t = text(page(pub, ANIME_ROUTE))
+        self.assertIn("TODO: anime list", t)
+        self.assertNotIn("葬送", t)
+
+    def test_hidden_todos_leave_intro_only(self):
+        pub = build_site(configs=["bangumi.toml", "hide-todos.toml"])
+        h = page(pub, ANIME_ROUTE)
+        self.assertNotIn("TODO", text(h))
+        self.assertIn("series and films", text(h))
+        self.assertNotRegex(h, r"<p>\s*</p>")
+
+    def test_empty_list(self):
+        pub = build_site(configs=["bangumi.toml"], extra_files={"data/bangumi.json": bangumi_json([])})
+        self.assertIn("Nothing marked as watched yet.", text(page(pub, ANIME_ROUTE)))
+
+    def test_real_fetched_data_never_reaches_test_builds(self):
+        import sitebuild
+        self.assertIn(REPO / "data" / "bangumi.json", sitebuild._EXCLUDE_PATHS)
+        self.assertIn(REPO / "assets" / "bangumi", sitebuild._EXCLUDE_PATHS)
+
+    def test_fetched_files_not_committed(self):
+        ignore = (REPO / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertIn("data/bangumi.json", ignore)
+        self.assertIn("assets/bangumi/", ignore)
+
+
+def api_entry(sid, updated, *, private=False, rate=0, cover=True):
+    images = {"common": f"https://lain.bgm.tv/pic/cover/c/{sid}.jpg",
+              "large": f"https://lain.bgm.tv/pic/cover/l/{sid}.jpg"} if cover else {}
+    return {"updated_at": updated, "subject_id": sid, "type": 2, "rate": rate, "private": private,
+            "comment": "a private thought", "tags": ["mine"],
+            "subject": {"id": sid, "name": f"name {sid}", "name_cn": f"cn {sid}", "date": "2020-01-10",
+                        "eps": 12, "images": images, "score": 8.1, "type": 2}}
+
+
+class FetchScriptTests(unittest.TestCase):
+    """scripts/fetch_bangumi.py with a fake network."""
+
+    def test_pages_through_collection(self):
+        import json
+        import urllib.parse
+        entries = [api_entry(i, f"2026-0{1 + i % 9}-01T00:00:00+08:00") for i in range(1, 121)]
+        seen = []
+
+        def fake_get(url):
+            seen.append(url)
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            self.assertEqual(q["subject_type"], ["2"])
+            self.assertEqual(q["type"], ["2"])
+            off, lim = int(q["offset"][0]), int(q["limit"][0])
+            return json.dumps({"data": entries[off:off + lim], "total": len(entries),
+                               "limit": lim, "offset": off}).encode()
+
+        got = fetch_bangumi.fetch_collection("some user", get=fake_get)
+        self.assertEqual(len(got), 120)
+        self.assertEqual(len(seen), 3)
+        self.assertTrue(seen[0].startswith("https://api.bgm.tv/v0/users/some%20user/collections?"))
+
+    def test_build_keeps_public_fields_only_newest_first(self):
+        items = fetch_bangumi.build([
+            api_entry(1, "2025-01-01T10:00:00+08:00", rate=8),
+            api_entry(2, "2026-05-01T10:00:00+08:00"),
+            api_entry(3, "2026-06-01T10:00:00+08:00", private=True),
+        ])
+        self.assertEqual([i["id"] for i in items], [2, 1])
+        self.assertEqual(items[1], {"id": 1, "name": "name 1", "name_cn": "cn 1", "aired": "2020-01-10",
+                                    "eps": 12, "rating": 8, "watched": "2025-01-01", "cover": ""})
+
+    def test_covers_downloaded_once(self):
+        import tempfile
+        folder = Path(tempfile.mkdtemp()) / "bangumi"
+        entries = [api_entry(1, "2026-01-01"), api_entry(2, "2026-01-02", cover=False), api_entry(3, "2026-01-03")]
+        entries[2]["subject"]["images"]["common"] = "https://lain.bgm.tv/pic/cover/c/3.png"
+        items = fetch_bangumi.build(entries)
+        calls = []
+
+        def fake_get(url):
+            calls.append(url)
+            return b"jpeg"
+
+        fetch_bangumi.download_covers(entries, items, folder, get=fake_get)
+        fetch_bangumi.download_covers(entries, items, folder, get=fake_get)
+        self.assertEqual(sorted(calls), ["https://lain.bgm.tv/pic/cover/c/1.jpg", "https://lain.bgm.tv/pic/cover/c/3.png"])
+        self.assertEqual({i["id"]: i["cover"] for i in items}, {1: "bangumi/1.jpg", 2: "", 3: "bangumi/3.png"})
+        self.assertEqual((folder / "1.jpg").read_bytes(), b"jpeg")
+
+    def test_username_from_config(self):
+        self.assertEqual(fetch_bangumi.configured_user(FIXTURES / "bangumi.toml"), "fixture_user")
+
+    def test_workflow_fetches_after_tests_before_build_and_daily(self):
+        wf = (REPO / ".github/workflows/hugo.yml").read_text(encoding="utf-8")
+        self.assertLess(wf.index("tests/test_site.py"), wf.index("scripts/fetch_bangumi.py"))
+        self.assertLess(wf.index("scripts/fetch_bangumi.py"), wf.index("hugo --gc"))
+        self.assertRegex(wf, r"schedule:\s*\n\s*- cron:")
+
+
 # ---------------------------------------------------------------- Task 6: whole site
 ROUTES = ["/", "/research/", "/projects/", "/coursework/", "/teaching/", "/interests/", "/interests/photography/",
           "/interests/anime/", "/interests/light-novels/"]

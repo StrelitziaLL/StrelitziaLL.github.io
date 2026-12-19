@@ -33,8 +33,8 @@ resources:
     title: "Fushimi Inari Taisha, Kyoto"
     params:
       alt: "Looking up at the red and gold eaves of a shrine gate against a blue sky, with a dark fox statue in a red bib on a pedestal below"
-  - src: "05-soni-highland.jpg"
-    title: "Soni Highland, Nara"
+  - src: "05-mount-omuro.jpg"
+    title: "Mt. Omuro, Itō"
     params:
       alt: "Rolling green grassy hills under a deep blue sky, a single windswept tree in the hollow and tiny hikers along the ridge"
   - src: "06-jogasaki-kaigan.jpg"

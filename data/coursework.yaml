@@ -23,6 +23,9 @@
   courses:
     - code: "MA-UY 4614"
       title: "Applied Analysis"
+      notes:
+        - label: "Lecture notes"
+          file: "notes/ma-uy-4614-analysis-lecture-notes.pdf"
       credits: "4"
       description: |-
         Limits of real and complex sequences and series; topology of metric spaces; continuity and

@@ -57,6 +57,9 @@
     - code: "STS-UY 4504"
       title: "Advanced Seminar in Science and Technology"
       note: "Topic: Technology and Environmental Justice"
+      notes:
+        - label: "Essay: Water for Servers"
+          file: "notes/sts-uy-4504-counter-map-statement.pdf"
       credits: "4"
       description: |-
         The Advanced Seminar is a writing- and research-intensive course that will explore in-depth a topic
